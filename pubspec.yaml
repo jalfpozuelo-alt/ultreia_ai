@@ -1,0 +1,51 @@
+name: ultreia_ai
+description: "App de asistencia para el peregrino con IA."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.2.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.6
+  
+  # INFRAESTRUCTURA FIREBASE
+  firebase_core: ^3.1.1
+  firebase_auth: ^5.7.0
+  cloud_firestore: ^5.0.2
+  
+  # COMUNICACIÓN E IA
+  http: ^1.2.1
+  google_generative_ai: ^0.4.7
+  
+  # NAVEGACIÓN Y RUTAS
+  go_router: ^12.1.3
+  
+  # FORMULARIOS Y QR
+  intl_phone_field: ^3.2.0
+  qr_flutter: ^4.1.0
+
+  # VOZ Y SONIDO
+  flutter_tts: ^4.2.2  
+  speech_to_text: ^6.6.2 # <--- AÑADIDO: Dictado por voz
+
+  # MULTIMEDIA Y CÁMARA
+  image_picker: ^1.1.2 # <--- AÑADIDO: Captura de fotos
+
+  # NAVEGACIÓN Y GPS
+  url_launcher: ^6.3.1
+  geolocator: ^11.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/data/camino_del_norte_completo.json

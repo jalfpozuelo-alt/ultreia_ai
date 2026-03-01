@@ -1,0 +1,155 @@
+[
+  {
+    "id_etapa": 1,
+    "ruta": { "origen": "Irún", "destino": "San Sebastián", "distancia_total_km": 24.8 },
+    "perfil_tecnico": { "ascenso_m": 540, "descenso_m": 530, "cota_max_m": 455, "tiempo_estimado_h": 6.5 },
+    "infraestructura": { "albergues_municipales": 2, "puntos_agua": ["Ulia", "Pasai Donibane"], "servicios_salud": true, "avituallamiento": ["Pasai Donibane", "Lezo"] },
+    "analisis_superficie": { "asfalto_pct": 35, "tierra_pct": 40, "senda_costera_pct": 25 },
+    "narrativa_cultural": { "epoca_construccion": "Medieval", "hitos_unesco": ["Santuario de Guadalupe"], "leyenda_clave": "El cruce en barca de Pasaia." },
+    "alertas_seguridad": "Descenso técnico en Monte Ulia con lluvia."
+  },
+  {
+    "id_etapa": 2,
+    "ruta": { "origen": "San Sebastián", "destino": "Zarautz", "distancia_total_km": 22.2 },
+    "perfil_tecnico": { "ascenso_m": 480, "descenso_m": 475, "cota_max_m": 310, "tiempo_estimado_h": 5.5 },
+    "infraestructura": { "albergues_municipales": 1, "puntos_agua": ["Igeldo", "Orio"], "servicios_salud": true, "avituallamiento": ["Orio", "Zarautz"] },
+    "analisis_superficie": { "asfalto_pct": 45, "tierra_pct": 30, "senda_costera_pct": 25 },
+    "narrativa_cultural": { "epoca_construccion": "S. XIII", "hitos_unesco": ["San Nicolás de Bari"], "leyenda_clave": "Gremios balleneros de Orio." },
+    "alertas_seguridad": "Carretera estrecha en Igeldo."
+  },
+  {
+    "id_etapa": 3,
+    "ruta": { "origen": "Zarautz", "destino": "Deba", "distancia_total_km": 21.8 },
+    "perfil_tecnico": { "ascenso_m": 520, "descenso_m": 515, "cota_max_m": 340, "tiempo_estimado_h": 5.5 },
+    "infraestructura": { "albergues_municipales": 1, "puntos_agua": ["Getaria", "Zumaia"], "servicios_salud": true, "avituallamiento": ["Getaria", "Zumaia", "Itziar"] },
+    "analisis_superficie": { "asfalto_pct": 50, "tierra_pct": 30, "senda_costera_pct": 20 },
+    "narrativa_cultural": { "epoca_construccion": "Edad Media", "hitos_unesco": ["Santa María de Deba", "Flysch Zumaia"], "leyenda_clave": "Virgen de Itziar protectora de marinos." },
+    "alertas_seguridad": "Fuerte pendiente en la subida a Itziar."
+  },
+  {
+    "id_etapa": 4,
+    "ruta": { "origen": "Deba", "destino": "Markina-Xemein", "distancia_total_km": 24.3 },
+    "perfil_tecnico": { "ascenso_m": 720, "descenso_m": 640, "cota_max_m": 445, "tiempo_estimado_h": 6.5 },
+    "infraestructura": { "albergues_municipales": 1, "puntos_agua": ["Olatz"], "servicios_salud": true, "avituallamiento": ["Olatz (escaso)", "Markina"] },
+    "analisis_superficie": { "asfalto_pct": 20, "tierra_pct": 75, "senda_costera_pct": 5 },
+    "narrativa_cultural": { "epoca_construccion": "S. X", "hitos_unesco": ["Arretxinaga"], "leyenda_clave": "Las piedras de San Miguel." },
+    "alertas_seguridad": "Tramo aislado, evitar con niebla cerrada."
+  },
+  {
+    "id_etapa": 5,
+    "ruta": { "origen": "Markina-Xemein", "destino": "Gernika", "distancia_total_km": 24.6 },
+    "perfil_tecnico": { "ascenso_m": 580, "descenso_m": 610, "cota_max_m": 350, "tiempo_estimado_h": 6.0 },
+    "infraestructura": { "albergues_municipales": 1, "puntos_agua": ["Zenarruza", "Munitibar"], "servicios_salud": true, "avituallamiento": ["Munitibar", "Gernika"] },
+    "analisis_superficie": { "asfalto_pct": 40, "tierra_pct": 60, "senda_costera_pct": 0 },
+    "narrativa_cultural": { "epoca_construccion": "S. XI", "hitos_unesco": ["Zenarruza", "Árbol de Gernika"], "leyenda_clave": "Oasis de Zenarruza." },
+    "alertas_seguridad": "Pistas forestales resbaladizas."
+  },
+  {
+    "id_etapa": 6,
+    "ruta": { "origen": "Gernika", "destino": "Lezama", "distancia_total_km": 21.0 },
+    "perfil_tecnico": { "ascenso_m": 510, "descenso_m": 480, "cota_max_m": 330, "tiempo_estimado_h": 5.0 },
+    "infraestructura": { "albergues_municipales": 1, "puntos_agua": ["Gerekiz", "Morga"], "servicios_salud": true, "avituallamiento": ["Larrabetzu", "Lezama"] },
+    "analisis_superficie": { "asfalto_pct": 60, "tierra_pct": 40, "senda_costera_pct": 0 },
+    "narrativa_cultural": { "epoca_construccion": "S. XIV", "hitos_unesco": ["Juramento Foral"], "leyenda_clave": "Ruta de los Juramentos." },
+    "alertas_seguridad": "Tramos de carretera local BI-2713."
+  },
+  {
+    "id_etapa": 7,
+    "ruta": { "origen": "Lezama", "destino": "Bilbao", "distancia_total_km": 11.2 },
+    "perfil_tecnico": { "ascenso_m": 290, "descenso_m": 315, "cota_max_m": 260, "tiempo_estimado_h": 3.0 },
+    "infraestructura": { "albergues_municipales": 3, "puntos_agua": ["Monte Abril"], "servicios_salud": true, "avituallamiento": ["Zamudio", "Bilbao"] },
+    "analisis_superficie": { "asfalto_pct": 80, "tierra_pct": 20, "senda_costera_pct": 0 },
+    "narrativa_cultural": { "epoca_construccion": "Industrial/Moderna", "hitos_unesco": ["Begoña", "Casco Viejo Bilbao"], "leyenda_clave": "La Amatxu de Begoña." },
+    "alertas_seguridad": "Entrada urbana con tráfico denso."
+  },
+  {
+    "id_etapa": 8,
+    "ruta": { "origen": "Bilbao", "destino": "Portugalete", "distancia_total_km": 19.4 },
+    "perfil_tecnico": { "ascenso_m": 120, "descenso_m": 130, "cota_max_m": 110, "tiempo_estimado_h": 4.5 },
+    "infraestructura": { "albergues_municipales": 1, "puntos_agua": ["Barakaldo", "Sestao"], "servicios_salud": true, "avituallamiento": ["Barakaldo", "Sestao", "Portugalete"] },
+    "analisis_superficie": { "asfalto_pct": 95, "tierra_pct": 5, "senda_costera_pct": 0 },
+    "narrativa_cultural": { "epoca_construccion": "S. XIX-XX", "hitos_unesco": ["Puente Vizcaya (Colgante)"], "leyenda_clave": "Pasado siderúrgico del Nervión." },
+    "alertas_seguridad": "Navegación por bidegorris urbanos."
+  },
+  {
+    "id_etapa": 9,
+    "ruta": { "origen": "Portugalete", "destino": "Castro Urdiales", "distancia_total_km": 27.6 },
+    "perfil_tecnico": { "ascenso_m": 420, "descenso_m": 415, "cota_max_m": 150, "tiempo_estimado_h": 7.0 },
+    "infraestructura": { "albergues_municipales": 1, "puntos_agua": ["La Arena", "Ontón"], "servicios_salud": true, "avituallamiento": ["Pobeña", "Ontón", "Castro"] },
+    "analisis_superficie": { "asfalto_pct": 50, "tierra_pct": 20, "senda_costera_pct": 30 },
+    "narrativa_cultural": { "epoca_construccion": "S. XIII", "hitos_unesco": ["Santa María de la Asunción"], "leyenda_clave": "Flavióbriga romana." },
+    "alertas_seguridad": "Variante de la costa en Ontón (acantilados)."
+  },
+  {
+    "id_etapa": 10,
+    "ruta": { "origen": "Castro Urdiales", "destino": "Laredo", "distancia_total_km": 26.6 },
+    "perfil_tecnico": { "ascenso_m": 350, "descenso_m": 360, "cota_max_m": 220, "tiempo_estimado_h": 6.5 },
+    "infraestructura": { "albergues_municipales": 1, "puntos_agua": ["Islares", "Liendo"], "servicios_salud": true, "avituallamiento": ["Islares", "Guriezo", "Laredo"] },
+    "analisis_superficie": { "asfalto_pct": 60, "tierra_pct": 20, "senda_costera_pct": 20 },
+    "narrativa_cultural": { "epoca_construccion": "Edad Media", "hitos_unesco": ["Puebla Vieja de Laredo"], "leyenda_clave": "El puerto de salida de Carlos V." },
+    "alertas_seguridad": "Tramo peligroso junto a la N-634 en Islares."
+  },
+  {
+    "id_etapa": 11,
+    "ruta": { "origen": "Laredo", "destino": "Güemes", "distancia_total_km": 29.0 },
+    "perfil_tecnico": { "ascenso_m": 380, "descenso_m": 350, "cota_max_m": 180, "tiempo_estimado_h": 7.5 },
+    "infraestructura": { "albergues_municipales": 1, "puntos_agua": ["Santoña", "Noja"], "servicios_salud": true, "avituallamiento": ["Santoña", "Noja", "Bareyo", "Güemes"] },
+    "analisis_superficie": { "asfalto_pct": 50, "tierra_pct": 10, "senda_costera_pct": 40 },
+    "narrativa_cultural": { "epoca_construccion": "S. IX-XII", "hitos_unesco": ["Santa María del Puerto"], "leyenda_clave": "Albergue de la Cabaña del Abuelo Peuto." },
+    "alertas_seguridad": "Dependencia del barco Laredo-Santoña."
+  },
+  {
+    "id_etapa": 12,
+    "ruta": { "origen": "Güemes", "destino": "Santander", "distancia_total_km": 11.8 },
+    "perfil_tecnico": { "ascenso_m": 100, "descenso_m": 110, "cota_max_m": 80, "tiempo_estimado_h": 3.0 },
+    "infraestructura": { "albergues_municipales": 2, "puntos_agua": ["Galizano", "Somo"], "servicios_salud": true, "avituallamiento": ["Somo", "Santander"] },
+    "analisis_superficie": { "asfalto_pct": 70, "tierra_pct": 10, "senda_costera_pct": 20 },
+    "narrativa_cultural": { "epoca_construccion": "Moderna", "hitos_unesco": ["Catedral de Santander"], "leyenda_clave": "Llegada por mar en la lancha de Somo." },
+    "alertas_seguridad": "Caminar por el acantilado hacia Somo con viento fuerte."
+  },
+  {
+    "id_etapa": 13,
+    "ruta": { "origen": "Santander", "destino": "Santillana del Mar", "distancia_total_km": 37.0 },
+    "perfil_tecnico": { "ascenso_m": 450, "descenso_m": 430, "cota_max_m": 140, "tiempo_estimado_h": 9.0 },
+    "infraestructura": { "albergues_municipales": 1, "puntos_agua": ["Mompía", "Requejada"], "servicios_salud": true, "avituallamiento": ["Mompía", "Mogro", "Requejada", "Santillana"] },
+    "analisis_superficie": { "asfalto_pct": 85, "tierra_pct": 15, "senda_costera_pct": 0 },
+    "narrativa_cultural": { "epoca_construccion": "S. VIII-XII", "hitos_unesco": ["Colegiata de Santillana", "Altamira"], "leyenda_clave": "La villa de las tres mentiras." },
+    "alertas_seguridad": "Etapa excesivamente larga por asfalto. Paso industrial de Requejada."
+  },
+  {
+    "id_etapa": 14,
+    "ruta": { "origen": "Santillana del Mar", "destino": "Comillas", "distancia_total_km": 22.0 },
+    "perfil_tecnico": { "ascenso_m": 320, "descenso_m": 330, "cota_max_m": 160, "tiempo_estimado_h": 5.5 },
+    "infraestructura": { "albergues_municipales": 1, "puntos_agua": ["Cigüenza", "Cóbreces"], "servicios_salud": true, "avituallamiento": ["Cóbreces", "Comillas"] },
+    "analisis_superficie": { "asfalto_pct": 60, "tierra_pct": 30, "senda_costera_pct": 10 },
+    "narrativa_cultural": { "epoca_construccion": "S. XIX Modernismo", "hitos_unesco": ["Capricho de Gaudí", "Univ. Pontificia"], "leyenda_clave": "El Marqués de Comillas." },
+    "alertas_seguridad": "Cruces en la carretera CA-131."
+  },
+  {
+    "id_etapa": 15,
+    "ruta": { "origen": "Comillas", "destino": "Colombres", "distancia_total_km": 29.0 },
+    "perfil_tecnico": { "ascenso_m": 450, "descenso_m": 380, "cota_max_m": 155, "tiempo_estimado_h": 7.0 },
+    "infraestructura": { "albergues_municipales": 1, "puntos_agua": ["San Vicente", "Pesúes"], "servicios_salud": true, "avituallamiento": ["San Vicente Barquera", "Unquera", "Colombres"] },
+    "analisis_superficie": { "asfalto_pct": 70, "tierra_pct": 20, "senda_costera_pct": 10 },
+    "narrativa_cultural": { "epoca_construccion": "S. XIII-XX", "hitos_unesco": ["Santa María de los Ángeles", "Casas Indianos Colombres"], "leyenda_clave": "Los indianos que regresaron de América." },
+    "alertas_seguridad": "Paso por el puente de San Vicente con mucho tráfico."
+  },
+  {
+    "id_etapa": 16,
+    "ruta": { "origen": "Colombres", "destino": "Llanes", "distancia_total_km": 23.0 },
+    "perfil_tecnico": { "ascenso_m": 350, "descenso_m": 480, "cota_max_m": 160, "tiempo_estimado_h": 5.5 },
+    "infraestructura": { "albergues_municipales": 1, "puntos_agua": ["Buelna", "Pendueles"], "servicios_salud": true, "avituallamiento": ["Buelna", "Pendueles", "Llanes"] },
+    "analisis_superficie": { "asfalto_pct": 40, "tierra_pct": 30, "senda_costera_pct": 30 },
+    "narrativa_cultural": { "epoca_construccion": "Medieval", "hitos_unesco": ["Bufones de Pria (cercanos)", "Muralla Llanes"], "leyenda_clave": "Los Cubos de la Memoria." },
+    "alertas_seguridad": "Tramo de senda costera cerca de acantilados sin valla."
+  },
+  {
+    "id_etapa": 17,
+    "ruta": { "origen": "Llanes", "destino": "Ribadesella", "distancia_total_km": 31.0 },
+    "perfil_tecnico": { "ascenso_m": 420, "descenso_m": 430, "cota_max_m": 180, "tiempo_estimado_h": 8.0 },
+    "infraestructura": { "albergues_municipales": 1, "puntos_agua": ["San Antolín", "Nueva"], "servicios_salud": true, "avituallamiento": ["Celorio", "Posada", "Nueva", "Ribadesella"] },
+    "analisis_superficie": { "asfalto_pct": 50, "tierra_pct": 30, "senda_costera_pct": 20 },
+    "narrativa_cultural": { "epoca_construccion": "Prehistórica/Medieval", "hitos_unesco": ["Cueva de Tito Bustillo"], "leyenda_clave": "El paso del río Sella." },
+    "alertas_seguridad": "Etapa larga; riesgo de fatiga térmica en verano."
+  }
+]

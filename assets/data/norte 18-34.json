@@ -1,0 +1,155 @@
+[
+  {
+    "id_etapa": 18,
+    "ruta": { "origen": "Ribadesella", "destino": "Colunga (Sebrayo)", "distancia_total_km": 20.1 },
+    "perfil_tecnico": { "ascenso_m": 450, "descenso_m": 410, "cota_max_m": 185, "tiempo_estimado_h": 5.0 },
+    "infraestructura": { "albergues_municipales": 1, "puntos_agua": ["Leces", "Vega"], "servicios_salud": true, "avituallamiento": ["Colunga"] },
+    "analisis_superficie": { "asfalto_pct": 55, "tierra_pct": 30, "senda_costera_pct": 15 },
+    "narrativa_cultural": { "epoca_construccion": "S. XII", "hitos_unesco": ["Iglesia de San Antolín de Bedón"], "leyenda_clave": "El misticismo del valle de San Antolín." },
+    "alertas_seguridad": "Cruce de la N-632 en varios puntos con visibilidad reducida."
+  },
+  {
+    "id_etapa": 19,
+    "ruta": { "origen": "Colunga (Sebrayo)", "destino": "Gijón", "distancia_total_km": 35.6 },
+    "perfil_tecnico": { "ascenso_m": 820, "descenso_m": 840, "cota_max_m": 450, "tiempo_estimado_h": 9.0 },
+    "infraestructura": { "albergues_municipales": 1, "puntos_agua": ["Villaviciosa", "Peón"], "servicios_salud": true, "avituallamiento": ["Villaviciosa", "Gijón"] },
+    "analisis_superficie": { "asfalto_pct": 65, "tierra_pct": 35, "senda_costera_pct": 0 },
+    "narrativa_cultural": { "epoca_construccion": "Romana/Medieval", "hitos_unesco": ["San Salvador de Priesca", "Gijón Romano"], "leyenda_clave": "La encrucijada hacia Oviedo (Camino Primitivo)." },
+    "alertas_seguridad": "Etapa de alta exigencia física por el Alto de la Cruz."
+  },
+  {
+    "id_etapa": 20,
+    "ruta": { "origen": "Gijón", "destino": "Avilés", "distancia_total_km": 25.0 },
+    "perfil_tecnico": { "ascenso_m": 350, "descenso_m": 360, "cota_max_m": 150, "tiempo_estimado_h": 6.0 },
+    "infraestructura": { "albergues_municipales": 1, "puntos_agua": ["Tamón", "Trasona"], "servicios_salud": true, "avituallamiento": ["Avilés"] },
+    "analisis_superficie": { "asfalto_pct": 85, "tierra_pct": 15, "senda_costera_pct": 0 },
+    "narrativa_cultural": { "epoca_construccion": "S. XIV", "hitos_unesco": ["Casco Histórico de Avilés"], "leyenda_clave": "El fuero de Avilés y su importancia comercial." },
+    "alertas_seguridad": "Entorno altamente industrial con tráfico pesado de camiones."
+  },
+  {
+    "id_etapa": 21,
+    "ruta": { "origen": "Avilés", "destino": "Muros de Nalón", "distancia_total_km": 22.7 },
+    "perfil_tecnico": { "ascenso_m": 480, "descenso_m": 420, "cota_max_m": 145, "tiempo_estimado_h": 5.5 },
+    "infraestructura": { "albergues_municipales": 1, "puntos_agua": ["Salinas", "Soto del Barco"], "servicios_salud": true, "avituallamiento": ["Salinas", "Muros"] },
+    "analisis_superficie": { "asfalto_pct": 60, "tierra_pct": 20, "senda_costera_pct": 20 },
+    "narrativa_cultural": { "epoca_construccion": "S. XV", "hitos_unesco": ["Palacio de Valdecarzana"], "leyenda_clave": "El paso del Bajo Nalón." },
+    "alertas_seguridad": "Paso por el puente sobre el río Nalón con acera estrecha."
+  },
+  {
+    "id_etapa": 22,
+    "ruta": { "origen": "Muros de Nalón", "destino": "Soto de Luiña", "distancia_total_km": 16.0 },
+    "perfil_tecnico": { "ascenso_m": 310, "descenso_m": 350, "cota_max_m": 120, "tiempo_estimado_h": 4.0 },
+    "infraestructura": { "albergues_municipales": 1, "puntos_agua": ["Cudillero (Variante)"], "servicios_salud": true, "avituallamiento": ["Cudillero", "Soto de Luiña"] },
+    "analisis_superficie": { "asfalto_pct": 50, "tierra_pct": 30, "senda_costera_pct": 20 },
+    "narrativa_cultural": { "epoca_construccion": "S. XVIII", "hitos_unesco": ["Iglesia de Santa María de Soto de Luiña"], "leyenda_clave": "Cudillero, el anfiteatro del mar." },
+    "alertas_seguridad": "Tramos confusos en la salida de Muros; seguir señalización nueva."
+  },
+  {
+    "id_etapa": 23,
+    "ruta": { "origen": "Soto de Luiña", "destino": "Cadavedo", "distancia_total_km": 23.9 },
+    "perfil_tecnico": { "ascenso_m": 540, "descenso_m": 530, "cota_max_m": 250, "tiempo_estimado_h": 6.5 },
+    "infraestructura": { "albergues_municipales": 1, "puntos_agua": ["Las Dueñas"], "servicios_salud": false, "avituallamiento": ["Ballota", "Cadavedo"] },
+    "analisis_superficie": { "asfalto_pct": 40, "tierra_pct": 40, "senda_costera_pct": 20 },
+    "narrativa_cultural": { "epoca_construccion": "Edad Media", "hitos_unesco": ["Ermita de la Regalina"], "leyenda_clave": "La Virgen de la Regalina y los acantilados." },
+    "alertas_seguridad": "Paso por túneles y viaductos antiguos; extremar precaución."
+  },
+  {
+    "id_etapa": 24,
+    "ruta": { "origen": "Cadavedo", "destino": "Luarca", "distancia_total_km": 15.8 },
+    "perfil_tecnico": { "ascenso_m": 220, "descenso_m": 290, "cota_max_m": 110, "tiempo_estimado_h": 4.0 },
+    "infraestructura": { "albergues_municipales": 1, "puntos_agua": ["Otura"], "servicios_salud": true, "avituallamiento": ["Luarca"] },
+    "analisis_superficie": { "asfalto_pct": 60, "tierra_pct": 30, "senda_costera_pct": 10 },
+    "narrativa_cultural": { "epoca_construccion": "S. X", "hitos_unesco": ["Cementerio de Luarca"], "leyenda_clave": "La Villa Blanca y los sabios (Severo Ochoa)." },
+    "alertas_seguridad": "Descenso empinado hacia el puerto de Luarca."
+  },
+  {
+    "id_etapa": 25,
+    "ruta": { "origen": "Luarca", "destino": "La Caridad", "distancia_total_km": 29.6 },
+    "perfil_tecnico": { "ascenso_m": 450, "descenso_m": 430, "cota_max_m": 150, "tiempo_estimado_h": 7.5 },
+    "infraestructura": { "albergues_municipales": 1, "puntos_agua": ["Navia", "Jarrio"], "servicios_salud": true, "avituallamiento": ["Navia", "La Caridad"] },
+    "analisis_superficie": { "asfalto_pct": 70, "tierra_pct": 20, "senda_costera_pct": 10 },
+    "narrativa_cultural": { "epoca_construccion": "S. XIII", "hitos_unesco": ["Castro de Coaña (desvío)"], "leyenda_clave": "El paso del río Navia." },
+    "alertas_seguridad": "Mucho asfalto por carreteras secundarias paralelas a la N-634."
+  },
+  {
+    "id_etapa": 26,
+    "ruta": { "origen": "La Caridad", "destino": "Ribadeo", "distancia_total_km": 21.6 },
+    "perfil_tecnico": { "ascenso_m": 280, "descenso_m": 310, "cota_max_m": 100, "tiempo_estimado_h": 5.5 },
+    "infraestructura": { "albergues_municipales": 1, "puntos_agua": ["Tapia de Casariego", "Figueras"], "servicios_salud": true, "avituallamiento": ["Tapia", "Ribadeo"] },
+    "analisis_superficie": { "asfalto_pct": 65, "tierra_pct": 20, "senda_costera_pct": 15 },
+    "narrativa_cultural": { "epoca_construccion": "Entrada a Galicia (S. IX)", "hitos_unesco": ["Puente de los Santos", "Playa de las Catedrales"], "leyenda_clave": "El cambio de la 'Sidra' por el 'Ribeiro'." },
+    "alertas_seguridad": "Cruce del Puente de los Santos; viento lateral fuerte."
+  },
+  {
+    "id_etapa": 27,
+    "ruta": { "origen": "Ribadeo", "destino": "Lourenzá", "distancia_total_km": 28.4 },
+    "perfil_tecnico": { "ascenso_m": 680, "descenso_m": 640, "cota_max_m": 420, "tiempo_estimado_h": 7.5 },
+    "infraestructura": { "albergues_municipales": 1, "puntos_agua": ["Vilela"], "servicios_salud": true, "avituallamiento": ["Lourenzá"] },
+    "analisis_superficie": { "asfalto_pct": 40, "tierra_pct": 60, "senda_costera_pct": 0 },
+    "narrativa_cultural": { "epoca_construccion": "S. X", "hitos_unesco": ["Monasterio de San Salvador"], "leyenda_clave": "El Conde Santo, fundador de Lourenzá." },
+    "alertas_seguridad": "Subida dura a Arante. Tramo solitario de montaña."
+  },
+  {
+    "id_etapa": 28,
+    "ruta": { "origen": "Lourenzá", "destino": "Abadín", "distancia_total_km": 25.2 },
+    "perfil_tecnico": { "ascenso_m": 710, "descenso_m": 250, "cota_max_m": 580, "tiempo_estimado_h": 6.5 },
+    "infraestructura": { "albergues_municipales": 1, "puntos_agua": ["Mondoñedo"], "servicios_salud": true, "avituallamiento": ["Mondoñedo", "Abadín"] },
+    "analisis_superficie": { "asfalto_pct": 30, "tierra_pct": 70, "senda_costera_pct": 0 },
+    "narrativa_cultural": { "epoca_construccion": "S. XII", "hitos_unesco": ["Catedral de Mondoñedo"], "leyenda_clave": "Mondoñedo, sede episcopal histórica." },
+    "alertas_seguridad": "Subida continua desde Mondoñedo hasta la meseta lucense."
+  },
+  {
+    "id_etapa": 29,
+    "ruta": { "origen": "Abadín", "destino": "Vilalba", "distancia_total_km": 20.7 },
+    "perfil_tecnico": { "ascenso_m": 150, "descenso_m": 210, "cota_max_m": 500, "tiempo_estimado_h": 5.0 },
+    "infraestructura": { "albergues_municipales": 1, "puntos_agua": ["Martiñán"], "servicios_salud": true, "avituallamiento": ["Vilalba"] },
+    "analisis_superficie": { "asfalto_pct": 40, "tierra_pct": 60, "senda_costera_pct": 0 },
+    "narrativa_cultural": { "epoca_construccion": "S. XIV", "hitos_unesco": ["Torre de los Andrade"], "leyenda_clave": "La Terra Chá (tierra llana) gallega." },
+    "alertas_seguridad": "Nieblas matinales densas que reducen visibilidad."
+  },
+  {
+    "id_etapa": 30,
+    "ruta": { "origen": "Vilalba", "destino": "Baamonde", "distancia_total_km": 18.6 },
+    "perfil_tecnico": { "ascenso_m": 120, "descenso_m": 140, "cota_max_m": 460, "tiempo_estimado_h": 4.5 },
+    "infraestructura": { "albergues_municipales": 1, "puntos_agua": ["Pígara"], "servicios_salud": true, "avituallamiento": ["Baamonde"] },
+    "analisis_superficie": { "asfalto_pct": 50, "tierra_pct": 50, "senda_costera_pct": 0 },
+    "narrativa_cultural": { "epoca_construccion": "S. XIII", "hitos_unesco": ["Iglesia de Santiago de Baamonde"], "leyenda_clave": "El castaño milenario de Baamonde." },
+    "alertas_seguridad": "Cruce de la vía del tren sin paso a nivel en algún punto."
+  },
+  {
+    "id_etapa": 31,
+    "ruta": { "origen": "Baamonde", "destino": "Sobrado dos Monxes", "distancia_total_km": 41.2 },
+    "perfil_tecnico": { "ascenso_m": 750, "descenso_m": 680, "cota_max_m": 710, "tiempo_estimado_h": 10.5 },
+    "infraestructura": { "albergues_municipales": 1, "puntos_agua": ["Miraz"], "servicios_salud": true, "avituallamiento": ["Miraz", "Sobrado"] },
+    "analisis_superficie": { "asfalto_pct": 40, "tierra_pct": 60, "senda_costera_pct": 0 },
+    "narrativa_cultural": { "epoca_construccion": "S. X", "hitos_unesco": ["Monasterio de Santa María de Sobrado"], "leyenda_clave": "La hospitalidad cisterciense." },
+    "alertas_seguridad": "Etapa reina por longitud; se recomienda pernoctar en Miraz si no se tiene fondo físico."
+  },
+  {
+    "id_etapa": 32,
+    "ruta": { "origen": "Sobrado dos Monxes", "destino": "Arzúa", "distancia_total_km": 21.4 },
+    "perfil_tecnico": { "ascenso_m": 250, "descenso_m": 380, "cota_max_m": 540, "tiempo_estimado_h": 5.0 },
+    "infraestructura": { "albergues_municipales": 1, "puntos_agua": ["Boimorto"], "servicios_salud": true, "avituallamiento": ["Boimorto", "Arzúa"] },
+    "analisis_superficie": { "asfalto_pct": 70, "tierra_pct": 30, "senda_costera_pct": 0 },
+    "narrativa_cultural": { "epoca_construccion": "S. XIII", "hitos_unesco": ["Conexión Camino Francés"], "leyenda_clave": "El queso de Arzúa-Ulloa." },
+    "alertas_seguridad": "Incremento masivo de peregrinos al conectar con el Camino Francés."
+  },
+  {
+    "id_etapa": 33,
+    "ruta": { "origen": "Arzúa", "destino": "O Pedrouzo", "distancia_total_km": 19.3 },
+    "perfil_tecnico": { "ascenso_m": 210, "descenso_m": 280, "cota_max_m": 390, "tiempo_estimado_h": 4.5 },
+    "infraestructura": { "albergues_municipales": 1, "puntos_agua": ["Salceda", "Santa Irene"], "servicios_salud": true, "avituallamiento": ["O Pedrouzo"] },
+    "analisis_superficie": { "asfalto_pct": 30, "tierra_pct": 70, "senda_costera_pct": 0 },
+    "narrativa_cultural": { "epoca_construccion": "S. XII", "hitos_unesco": ["Capilla de Santa Irene"], "leyenda_clave": "La fuente de la eterna juventud." },
+    "alertas_seguridad": "Múltiples cruces de la N-547; punto de mayor siniestralidad del camino."
+  },
+  {
+    "id_etapa": 34,
+    "ruta": { "origen": "O Pedrouzo", "destino": "Santiago de Compostela", "distancia_total_km": 19.4 },
+    "perfil_tecnico": { "ascenso_m": 320, "descenso_m": 450, "cota_max_m": 380, "tiempo_estimado_h": 5.0 },
+    "infraestructura": { "albergues_municipales": 2, "puntos_agua": ["Monte do Gozo"], "servicios_salud": true, "avituallamiento": ["Lavacolla", "Santiago"] },
+    "analisis_superficie": { "asfalto_pct": 50, "tierra_pct": 50, "senda_costera_pct": 0 },
+    "narrativa_cultural": { "epoca_construccion": "S. IX-XVIII", "hitos_unesco": ["Catedral de Santiago", "Monte do Gozo"], "leyenda_clave": "El rito de Lavacolla (purificación)." },
+    "alertas_seguridad": "Masificación de peregrinos; entrada urbana compleja por el barrio de San Lázaro."
+  }
+]

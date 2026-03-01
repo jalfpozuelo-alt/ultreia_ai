@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "201054238869",
+    "project_id": "ultreia-ai",
+    "storage_bucket": "ultreia-ai.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:201054238869:android:b08beb9cf7e4e2604a839c",
+        "android_client_info": {
+          "package_name": "com.example.ultreia_ai"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC1P_tCrGZ7HzzclAYarr6XbBKl-aecgcM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

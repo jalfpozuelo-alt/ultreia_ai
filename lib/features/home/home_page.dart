@@ -1,0 +1,512 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter_tts/flutter_tts.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:geolocator/geolocator.dart';
+import 'dart:math' show cos, sqrt, asin;
+
+// Importación de datos y servicios
+import 'package:ultreia_ai/core/data/caminos_completos.dart';
+import 'package:ultreia_ai/core/services/gemini_service.dart';
+
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  final GeminiService _gemini = GeminiService();
+  final FlutterTts _tts = FlutterTts();
+
+  // DATOS DEL USUARIO (Firestore)
+  String nombreUsuario = "Peregrino";
+  String caminoUsuario = "Camino del Norte";
+
+  // ESTADO DE LA RUTA Y AVISOS
+  bool estoyEnElCamino = false;
+  bool isLoadingAI = false;
+  bool tieneNotificaciones = false;
+  String aiSummary = "Esperando a que actives tu ubicación...";
+
+  // DATOS DEL CAMINO SELECCIONADO
+  List<Map<String, dynamic>> etapasDelCamino = [];
+  int indiceEtapaActual = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _obtenerDatosUsuario();
+  }
+
+  // 1. PERFIL DESDE FIRESTORE
+  Future<void> _obtenerDatosUsuario() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user != null) {
+      final doc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .get();
+      if (doc.exists) {
+        setState(() {
+          nombreUsuario = doc.data()?['nombre'] ?? "Peregrino";
+          caminoUsuario = doc.data()?['camino'] ?? "Camino del Norte";
+          _asignarEtapasSegunCamino();
+        });
+      }
+    }
+  }
+
+  void _asignarEtapasSegunCamino() {
+    if (caminoUsuario.contains("Norte")) {
+      etapasDelCamino = CaminosData.norte;
+    } else if (caminoUsuario.contains("Francés")) {
+      etapasDelCamino = CaminosData.frances;
+    } else if (caminoUsuario.contains("Aragonés")) {
+      etapasDelCamino = CaminosData.aragones;
+    } else if (caminoUsuario.contains("Portugués")) {
+      etapasDelCamino = CaminosData.portugues;
+    } else if (caminoUsuario.contains("Primitivo")) {
+      etapasDelCamino = CaminosData.primitivo;
+    } else {
+      etapasDelCamino = CaminosData.madrid;
+    }
+  }
+
+  // 2. GEOLOCALIZACIÓN
+  Future<void> _ubicarPeregrino() async {
+    setState(() => isLoadingAI = true);
+    try {
+      LocationPermission permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) return;
+
+      Position position = await Geolocator.getCurrentPosition();
+
+      double minDato = double.infinity;
+      int indexMasCercano = 0;
+
+      for (int i = 0; i < etapasDelCamino.length; i++) {
+        double dist = _calcularDistancia(position.latitude, position.longitude,
+            etapasDelCamino[i]['lat'], etapasDelCamino[i]['lng']);
+        if (dist < minDato) {
+          minDato = dist;
+          indexMasCercano = i;
+        }
+      }
+
+      setState(() {
+        indiceEtapaActual = indexMasCercano;
+        tieneNotificaciones = true; // Llegan avisos al activar ruta
+      });
+      _consultarHospitaleroIA();
+    } catch (e) {
+      setState(() {
+        aiSummary = "Error al geolocalizar. Revisa tu GPS.";
+        isLoadingAI = false;
+      });
+    }
+  }
+
+  double _calcularDistancia(
+      double lat1, double lon1, double lat2, double lon2) {
+    var p = 0.017453292519943295;
+    var c = cos;
+    var a = 0.5 -
+        c((lat2 - lat1) * p) / 2 +
+        c(lat1 * p) * c(lat2 * p) * (1 - c((lon2 - lon1) * p)) / 2;
+    return 12742 * asin(sqrt(a));
+  }
+
+  // 3. AVISOS Y NOTIFICACIONES
+  void _abrirAvisos() {
+    setState(() => tieneNotificaciones = false);
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFFFDFCF0),
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (context) => Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text("AVISOS DEL CAMINO",
+                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+            const Divider(),
+            const ListTile(
+                leading: Icon(Icons.info_outline, color: Color(0xFF0D3B66)),
+                title: Text("Obras en la entrada de la localidad.")),
+            const ListTile(
+                leading: Icon(Icons.water_drop, color: Colors.blue),
+                title: Text("Fuente principal operativa.")),
+            const SizedBox(height: 20),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // 4. MAPA Y CONSULTA IA
+  Future<void> _abrirMapaExterno() async {
+    final etapa = etapasDelCamino[indiceEtapaActual];
+    final String url =
+        "https://www.google.com/maps/search/?api=1&query=${etapa['lat']},${etapa['lng']}";
+    final Uri uri = Uri.parse(url);
+    if (await canLaunchUrl(uri))
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
+  Future<void> _consultarHospitaleroIA() async {
+    if (etapasDelCamino.isEmpty) return;
+    setState(() => isLoadingAI = true);
+    final etapa = etapasDelCamino[indiceEtapaActual];
+    try {
+      final prompt =
+          "Eres el Hospitalero de $nombreUsuario. Etapa: ${etapa["nombre"]}, ${etapa["distancia"]} km. Informe solemne de 80 palabras. No menciones coordenadas.";
+      final res = await _gemini.enviarMensaje(prompt);
+      setState(() {
+        aiSummary = res;
+        isLoadingAI = false;
+      });
+    } catch (e) {
+      setState(() {
+        aiSummary = "Buen camino.";
+        isLoadingAI = false;
+      });
+    }
+  }
+
+  void _navegar(int salto) {
+    int nuevo = indiceEtapaActual + salto;
+    if (nuevo >= 0 && nuevo < etapasDelCamino.length) {
+      setState(() => indiceEtapaActual = nuevo);
+      _consultarHospitaleroIA();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const Color primaryColor = Color(0xFF0D3B66);
+    const Color yellowCamino = Color(0xFFFFCC00);
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFFDFCF0),
+      body: SafeArea(
+        child: Column(
+          children: [
+            _buildHeader(primaryColor),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                children: [
+                  _buildCredencialArrow(yellowCamino),
+                  const SizedBox(height: 10),
+                  _buildToggleCamino(primaryColor),
+                  const SizedBox(height: 20),
+                  if (!estoyEnElCamino)
+                    _buildMensajeInactivo()
+                  else ...[
+                    _buildStageCard(etapasDelCamino[indiceEtapaActual],
+                        primaryColor, yellowCamino),
+                    const SizedBox(height: 12),
+                    _buildLargeAIBox(primaryColor),
+                  ],
+                  const SizedBox(height: 20),
+                  _buildBotoneraGrid(primaryColor, yellowCamino),
+                  const SizedBox(height: 25),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // HEADER MODIFICADO: SOLO LA CONCHA
+  Widget _buildHeader(Color color) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 15, 16, 10),
+      child: Row(
+        children: [
+          // GESTURE DETECTOR DIRECTO A LA IMAGEN, SIN CONTENEDOR CIRCULAR
+          GestureDetector(
+            onTap: () => context.push('/profile'),
+            child:
+                Image.asset('assets/images/concha.png', height: 42, width: 42),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text("¡Ultreia!",
+                    style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey,
+                        fontWeight: FontWeight.bold)),
+                Text(nombreUsuario.toUpperCase(),
+                    style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                        color: color)),
+              ],
+            ),
+          ),
+          if (estoyEnElCamino)
+            GestureDetector(
+              onTap: _abrirAvisos,
+              child: Stack(
+                children: [
+                  const Icon(Icons.notifications_active_outlined,
+                      color: Colors.black54, size: 30),
+                  if (tieneNotificaciones)
+                    Positioned(
+                      right: 0,
+                      top: 0,
+                      child: Container(
+                        width: 12,
+                        height: 12,
+                        decoration: BoxDecoration(
+                            color: Colors.red,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 2)),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          const SizedBox(width: 10),
+          IconButton(
+            icon: const Icon(Icons.power_settings_new,
+                color: Colors.redAccent, size: 28),
+            onPressed: () async {
+              await FirebaseAuth.instance.signOut();
+              if (mounted) context.go('/login');
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildToggleCamino(Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(
+              color: estoyEnElCamino ? Colors.green : Colors.grey.shade300,
+              width: 2)),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text("ESTOY EN EL CAMINO",
+              style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: estoyEnElCamino ? Colors.green : Colors.grey)),
+          Switch(
+            value: estoyEnElCamino,
+            activeColor: Colors.green,
+            onChanged: (val) {
+              setState(() {
+                estoyEnElCamino = val;
+                if (!val) tieneNotificaciones = false;
+              });
+              if (val) _ubicarPeregrino();
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMensajeInactivo() {
+    return Container(
+      padding: const EdgeInsets.all(30),
+      decoration: BoxDecoration(
+          color: Colors.white, borderRadius: BorderRadius.circular(20)),
+      child: const Column(
+        children: [
+          Icon(Icons.map_outlined, size: 60, color: Colors.grey),
+          SizedBox(height: 15),
+          Text("¡Buen camino, peregrino!",
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+          SizedBox(height: 10),
+          Text(
+              "Tendrás la información de tu etapa una vez comiences el camino y actives tu ubicación.",
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.grey)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStageCard(
+      Map<String, dynamic> etapa, Color color, Color yellow) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration:
+          BoxDecoration(color: color, borderRadius: BorderRadius.circular(20)),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              IconButton(
+                  icon: const Icon(Icons.arrow_back_ios_new,
+                      color: Colors.white, size: 18),
+                  onPressed: () => _navegar(-1)),
+              Expanded(
+                  child: Text(etapa["nombre"],
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15))),
+              IconButton(
+                  icon: const Icon(Icons.arrow_forward_ios,
+                      color: Colors.white, size: 18),
+                  onPressed: () => _navegar(1)),
+            ],
+          ),
+          const SizedBox(height: 15),
+          Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
+            _Stat(Icons.straighten, "${etapa["distancia"]} km"),
+            _Stat(Icons.terrain, etapa["desnivel"]),
+            _Stat(Icons.psychology, etapa["dificultad"]),
+          ]),
+          const SizedBox(height: 15),
+          ElevatedButton.icon(
+            style: ElevatedButton.styleFrom(
+                backgroundColor: yellow,
+                foregroundColor: Colors.black,
+                minimumSize: const Size(double.infinity, 45),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15))),
+            onPressed: _abrirMapaExterno,
+            icon: const Icon(Icons.map_outlined),
+            label: const Text("VER EN MAPA",
+                style: TextStyle(fontWeight: FontWeight.w900)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLargeAIBox(Color color) {
+    return Container(
+      height: 250,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: color.withOpacity(0.1))),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            const Text("INFORME DEL HOSPITALERO MAYOR",
+                style: TextStyle(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 10,
+                    color: Colors.grey)),
+            IconButton(
+                onPressed: () => _tts.speak(aiSummary),
+                icon: Icon(Icons.volume_up, color: color, size: 20)),
+          ]),
+          const Divider(),
+          Expanded(
+              child: SingleChildScrollView(
+                  child: isLoadingAI
+                      ? const Center(child: LinearProgressIndicator())
+                      : Text(aiSummary,
+                          style: const TextStyle(
+                              fontSize: 14,
+                              height: 1.5,
+                              fontStyle: FontStyle.italic)))),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBotoneraGrid(Color color, Color yellow) {
+    return GridView.count(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      crossAxisCount: 2,
+      crossAxisSpacing: 10,
+      mainAxisSpacing: 10,
+      childAspectRatio: 2.1,
+      children: [
+        _OpBtn(Icons.campaign, "TABLÓN", color, yellow, '/tablon'),
+        _OpBtn(Icons.wallet, "GASTOS", color, yellow, '/gastos'),
+        _OpBtn(Icons.forum, "CHAT IA", color, yellow, '/chat'),
+        _OpBtn(Icons.auto_stories, "DIARIO", color, yellow, '/diario'),
+      ],
+    );
+  }
+
+  Widget _buildCredencialArrow(Color yellow) {
+    return InkWell(
+      onTap: () => context.push('/credencial'),
+      child: Row(children: [
+        Icon(Icons.double_arrow, color: yellow, size: 30),
+        const SizedBox(width: 8),
+        Text("CREDENCIAL",
+            style: TextStyle(
+                color: yellow,
+                fontWeight: FontWeight.w900,
+                fontSize: 16,
+                letterSpacing: 2)),
+      ]),
+    );
+  }
+}
+
+class _OpBtn extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+  final Color yellow;
+  final String route;
+  const _OpBtn(this.icon, this.label, this.color, this.yellow, this.route);
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () => context.push(route),
+      child: Container(
+        decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(15),
+            border: Border(bottom: BorderSide(color: yellow, width: 4))),
+        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Icon(icon, color: color, size: 24),
+          const SizedBox(width: 8),
+          Text(label,
+              style: TextStyle(
+                  color: color, fontWeight: FontWeight.w900, fontSize: 12))
+        ]),
+      ),
+    );
+  }
+}
+
+class _Stat extends StatelessWidget {
+  final IconData icon;
+  final String val;
+  const _Stat(this.icon, this.val);
+  @override
+  Widget build(BuildContext context) {
+    return Column(children: [
+      Icon(icon, color: const Color(0xFFFFCC00), size: 20),
+      Text(val,
+          style: const TextStyle(
+              color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold))
+    ]);
+  }
+}

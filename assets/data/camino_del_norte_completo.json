@@ -1,0 +1,261 @@
+[
+  {
+    "etapa_id": 1,
+    "info_geografica": {
+      "origen": "Irún",
+      "destino": "San Sebastián",
+      "distancia_km": 24.8,
+      "coordenadas_gps": { "inicio": [43.3514, -1.7891], "fin": [43.3213, -1.9839] }
+    },
+    "perfil_tecnico": {
+      "desnivel_positivo": 540,
+      "desnivel_negativo": 530,
+      "cota_max_m": 455,
+      "dificultad": "Alta",
+      "apto_bicigrino": false,
+      "superficie_predominante": "Sendero pedregoso y pista forestal"
+    },
+    "nodos_servicios_localidad": [
+      { "localidad": "Hondarribia", "km_punto": 3.2, "servicios_disponibles": ["Farmacia", "Supermercado", "Bar", "Centro_Salud"], "cajero_atm": true },
+      { "localidad": "Pasai Donibane", "km_punto": 18.5, "servicios_disponibles": ["Bar", "Tienda", "Farmacia"], "cajero_atm": false }
+    ],
+    "ecosistema_alojamiento": [
+      { "nombre_albergue": "Jakobi", "coordenadas": [43.3361, -1.7915], "tipo": "Público", "precio_aprox": "Donativo", "admite_reserva": false, "capacidad_plazas_est": 60, "servicios": ["Wifi", "Cocina", "Parking_Bici"], "contacto": "+34943624185", "valoracion_media": 4.2 }
+    ],
+    "patrimonio_historico": {
+      "hitos": [{ "nombre": "Santuario de Guadalupe", "coords": [43.3692, -1.8213] }, { "nombre": "Faro de la Plata", "coords": [43.3347, -1.9322] }],
+      "narrativa_estrategica": "Apertura épica sobre el macizo de Jaizkibel. La logística exige el cruce de la ría de Pasaia en motora, un rito de paso técnico antes de la llegada a la Bella Easo."
+    },
+    "logistica_critica": {
+      "puntos_agua": [{ "nombre": "Fuente Guadalupe", "coords": [43.3695, -1.8215] }],
+      "farmacias_en_ruta": true,
+      "tramos_peligrosos": "KM 6-15: Cresta de Jaizkibel. Exposición crítica a niebla y galernas. Terreno técnico."
+    }
+  },
+  {
+    "etapa_id": 2,
+    "info_geografica": {
+      "origen": "San Sebastián",
+      "destino": "Zarautz",
+      "distancia_km": 22.3,
+      "coordenadas_gps": { "inicio": [43.3213, -1.9839], "fin": [43.2855, -2.1722] }
+    },
+    "perfil_tecnico": {
+      "desnivel_positivo": 480,
+      "desnivel_negativo": 490,
+      "cota_max_m": 210,
+      "dificultad": "Moderada",
+      "apto_bicigrino": true,
+      "superficie_predominante": "Asfalto y pista cementada"
+    },
+    "nodos_servicios_localidad": [
+      { "localidad": "Orio", "km_punto": 15.8, "servicios_disponibles": ["Farmacia", "Supermercado", "Bar"], "cajero_atm": true }
+    ],
+    "ecosistema_alojamiento": [
+      { "nombre_albergue": "Zarautz", "coordenadas": [43.2842, -2.1645], "tipo": "Público", "precio_aprox": 10, "admite_reserva": false, "capacidad_plazas_est": 40, "servicios": ["Lavandería", "Cocina"], "contacto": "+34627925570", "valoracion_media": 4.0 }
+    ],
+    "patrimonio_historico": {
+      "hitos": [{ "nombre": "Ermita San Martín", "coords": [43.2825, -2.1289] }],
+      "narrativa_estrategica": "Tránsito por viñedos de Txakoli. Descenso técnico hacia la ría del Oria por calzadas medievales recuperadas."
+    },
+    "logistica_critica": {
+      "puntos_agua": [{ "nombre": "Fuente Orio", "coords": [43.2809, -2.1265] }],
+      "farmacias_en_ruta": true,
+      "tramos_peligrosos": "KM 12.8: Descenso pronunciado a Orio sobre hormigón deslizante."
+    }
+  },
+  {
+    "etapa_id": 3,
+    "info_geografica": {
+      "origen": "Zarautz",
+      "destino": "Deba",
+      "distancia_km": 21.8,
+      "coordenadas_gps": { "inicio": [43.2855, -2.1722], "fin": [43.2958, -2.3524] }
+    },
+    "perfil_tecnico": {
+      "desnivel_positivo": 650,
+      "desnivel_negativo": 640,
+      "cota_max_m": 310,
+      "dificultad": "Alta",
+      "apto_bicigrino": false,
+      "superficie_predominante": "Calzada medieval y sendero"
+    },
+    "nodos_servicios_localidad": [
+      { "localidad": "Zumaia", "km_punto": 9.5, "servicios_disponibles": ["Farmacia", "Supermercado", "Cajero"], "cajero_atm": true },
+      { "localidad": "Itziar", "km_punto": 18.5, "servicios_disponibles": ["Bar", "Tienda"], "cajero_atm": false }
+    ],
+    "ecosistema_alojamiento": [
+      { "nombre_albergue": "Deba", "coordenadas": [43.2952, -2.3521], "tipo": "Público", "precio_aprox": 12, "admite_reserva": false, "capacidad_plazas_est": 56, "servicios": ["Cocina", "Parking_Bici"], "contacto": "+34943192452", "valoracion_media": 4.5 }
+    ],
+    "patrimonio_historico": {
+      "hitos": [{ "nombre": "Santuario de Itziar", "coords": [43.2831, -2.3298] }],
+      "narrativa_estrategica": "Atravesando el Geoparque del Flysch. El ascenso a Itziar es el hito logístico previo al valle del Deba."
+    },
+    "logistica_critica": {
+      "puntos_agua": [{ "nombre": "Fuente Askizu", "coords": [43.2935, -2.2345] }],
+      "farmacias_en_ruta": true,
+      "tramos_peligrosos": "KM 10-18: Tramo solitario con ascenso continuo; autonomía necesaria."
+    }
+  },
+  {
+    "etapa_id": 4,
+    "info_geografica": {
+      "origen": "Deba",
+      "destino": "Markina-Xemein",
+      "distancia_km": 24.3,
+      "coordenadas_gps": { "inicio": [43.2958, -2.3524], "fin": [43.2684, -2.4965] }
+    },
+    "perfil_tecnico": {
+      "desnivel_positivo": 740,
+      "desnivel_negativo": 700,
+      "cota_max_m": 500,
+      "dificultad": "Alta",
+      "apto_bicigrino": false,
+      "superficie_predominante": "Pistas forestales y senderos"
+    },
+    "nodos_servicios_localidad": [
+      { "localidad": "Olatz", "km_punto": 7.2, "servicios_disponibles": ["Bar"], "cajero_atm": false }
+    ],
+    "ecosistema_alojamiento": [
+      { "nombre_albergue": "Pelaio Enbeita", "coordenadas": [43.2681, -2.4958], "tipo": "Público", "precio_aprox": 10, "admite_reserva": false, "capacidad_plazas_est": 40, "servicios": ["Wifi", "Ducha"], "contacto": "609031526", "valoracion_media": 4.1 }
+    ],
+    "patrimonio_historico": {
+      "hitos": [{ "nombre": "Ermita San Miguel Arretxinaga", "coords": [43.2665, -2.4921] }],
+      "narrativa_estrategica": "Incursión en la Bizkaia profunda. Etapa de montaña pura donde el aislamiento forestal define la experiencia logística."
+    },
+    "logistica_critica": {
+      "puntos_agua": [{ "nombre": "Fuente Olatz", "coords": [43.2512, -2.4011] }],
+      "farmacias_en_ruta": false,
+      "tramos_peligrosos": "Ascenso al Monte Arno: Pendientes extremas y barro denso en épocas de lluvia."
+    }
+  },
+  {
+    "etapa_id": 5,
+    "info_geografica": {
+      "origen": "Markina",
+      "destino": "Gernika",
+      "distancia_km": 25.0,
+      "coordenadas_gps": { "inicio": [43.2684, -2.4965], "fin": [43.3121, -2.6785] }
+    },
+    "perfil_tecnico": {
+      "desnivel_positivo": 450,
+      "desnivel_negativo": 460,
+      "cota_max_m": 350,
+      "dificultad": "Moderada",
+      "apto_bicigrino": true,
+      "superficie_predominante": "Asfalto y sendero"
+    },
+    "nodos_servicios_localidad": [
+      { "localidad": "Munitibar", "km_punto": 9.5, "servicios_disponibles": ["Farmacia", "Supermercado", "Bar"], "cajero_atm": true }
+    ],
+    "ecosistema_alojamiento": [
+      { "nombre_albergue": "Gernika Lumo", "coordenadas": [43.3145, -2.6795], "tipo": "Público", "precio_aprox": 12, "admite_reserva": false, "capacidad_plazas_est": 50, "servicios": ["Wifi", "Cocina"], "contacto": "944650824", "valoracion_media": 4.3 }
+    ],
+    "patrimonio_historico": {
+      "hitos": [{ "nombre": "Monasterio de Zenarruza", "coords": [43.2505, -2.5185] }, { "nombre": "Casa de Juntas", "coords": [43.3131, -2.6799] }],
+      "narrativa_estrategica": "Eje central de la identidad vasca. Zenarruza actúa como enclave hospitalario medieval preservado."
+    },
+    "logistica_critica": {
+      "puntos_agua": [{ "nombre": "Fuente Zenarruza", "coords": [43.2508, -2.5188] }],
+      "farmacias_en_ruta": true,
+      "tramos_peligrosos": "Descenso de Gontzegarai: Pendientes fuertes en asfalto."
+    }
+  },
+  {
+    "etapa_id": 6,
+    "info_geografica": {
+      "origen": "Gernika",
+      "destino": "Bilbao",
+      "distancia_km": 30.5,
+      "coordenadas_gps": { "inicio": [43.3121, -2.6785], "fin": [43.2630, -2.9350] }
+    },
+    "perfil_tecnico": {
+      "desnivel_positivo": 780,
+      "desnivel_negativo": 790,
+      "cota_max_m": 410,
+      "dificultad": "Alta",
+      "apto_bicigrino": true,
+      "superficie_predominante": "Pista forestal y asfalto"
+    },
+    "nodos_servicios_localidad": [
+      { "localidad": "Lezama", "km_punto": 21.0, "servicios_disponibles": ["Farmacia", "Cajero", "Supermercado"], "cajero_atm": true }
+    ],
+    "ecosistema_alojamiento": [
+      { "nombre_albergue": "Altamira", "coordenadas": [43.2625, -2.9602], "tipo": "Público", "precio_aprox": 15, "admite_reserva": false, "capacidad_plazas_est": 80, "servicios": ["Wifi", "Parking_Bici"], "contacto": "944271470", "valoracion_media": 3.9 }
+    ],
+    "patrimonio_historico": {
+      "hitos": [{ "nombre": "Basílica de Begoña", "coords": [43.2591, -2.9125] }],
+      "narrativa_estrategica": "Entrada a la metrópoli. Tras el Monte Avril, el descenso a Bilbao marca la transición a la Bizkaia urbana."
+    },
+    "logistica_critica": {
+      "puntos_agua": [{ "nombre": "Fuente Monte Avril", "coords": [43.2645, -2.8985] }],
+      "farmacias_en_ruta": true,
+      "tramos_peligrosos": "KM 28: Descenso por escaleras pronunciadas hacia el Casco Viejo."
+    }
+  },
+  {
+    "etapa_id": 7,
+    "info_geografica": {
+      "origen": "Bilbao",
+      "destino": "Portugalete",
+      "distancia_km": 19.4,
+      "coordenadas_gps": { "inicio": [43.2630, -2.9350], "fin": [43.3190, -3.0180] }
+    },
+    "perfil_tecnico": {
+      "desnivel_positivo": 200,
+      "desnivel_negativo": 200,
+      "cota_max_m": 110,
+      "dificultad": "Baja",
+      "apto_bicigrino": true,
+      "superficie_predominante": "Asfalto y bidegorri"
+    },
+    "nodos_servicios_localidad": [
+      { "localidad": "Barakaldo", "km_punto": 12.0, "servicios_disponibles": ["Farmacia", "ATM", "Salud"], "cajero_atm": true }
+    ],
+    "ecosistema_alojamiento": [
+      { "nombre_albergue": "Portugalete", "coordenadas": [43.3195, -3.0185], "tipo": "Público", "precio_aprox": 10, "admite_reserva": false, "capacidad_plazas_est": 30, "servicios": ["Wifi", "Enchufe_Cama"], "contacto": "944729314", "valoracion_media": 4.1 }
+    ],
+    "patrimonio_historico": {
+      "hitos": [{ "nombre": "Puente Bizkaia", "coords": [43.3228, -3.0172] }],
+      "narrativa_estrategica": "Arqueología industrial viva. El Puente Colgante es el hito logístico que une la tradición obrera con el mar."
+    },
+    "logistica_critica": {
+      "puntos_agua": [{ "nombre": "Fuente Barakaldo", "coords": [43.2980, -2.9850] }],
+      "farmacias_en_ruta": true,
+      "tramos_peligrosos": "Cruces viales en zonas industriales; atención al tráfico pesado."
+    }
+  },
+  {
+    "etapa_id": 8,
+    "info_geografica": {
+      "origen": "Portugalete",
+      "destino": "Castro Urdiales",
+      "distancia_km": 27.6,
+      "coordenadas_gps": { "inicio": [43.3190, -3.0180], "fin": [43.3830, -3.2200] }
+    },
+    "perfil_tecnico": {
+      "desnivel_positivo": 350,
+      "desnivel_negativo": 350,
+      "cota_max_m": 150,
+      "dificultad": "Moderada",
+      "apto_bicigrino": true,
+      "superficie_predominante": "Vía verde y asfalto"
+    },
+    "nodos_servicios_localidad": [
+      { "localidad": "Pobeña", "km_punto": 13.0, "servicios_disponibles": ["Bar", "Tienda"], "cajero_atm": false },
+      { "localidad": "Ontón", "km_punto": 17.5, "servicios_disponibles": ["Bar"], "cajero_atm": false }
+    ],
+    "ecosistema_alojamiento": [
+      { "nombre_albergue": "Castro", "coordenadas": [43.3760, -3.2180], "tipo": "Público", "precio_aprox": 12, "admite_reserva": false, "capacidad_plazas_est": 40, "servicios": ["Ducha", "Lavandería"], "contacto": "942861314", "valoracion_media": 3.8 }
+    ],
+    "patrimonio_historico": {
+      "hitos": [{ "nombre": "Iglesia Sta María", "coords": [43.3850, -3.2180] }],
+      "narrativa_estrategica": "Entrada en Cantabria por acantilados. La Vía Verde de Pobeña ofrece una logística de navegación visual única sobre el mar."
+    },
+    "logistica_critica": {
+      "puntos_agua": [{ "nombre": "Fuente Itsaslur", "coords": [43.3480, -3.1250] }],
+      "farmacias_en_ruta": true,
+      "tramos_peligrosos": "Paso por la N-634 en Ontón si se elige la variante de carretera."
+    }
+  }
+]
