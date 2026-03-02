@@ -8,7 +8,7 @@ import 'package:geolocator/geolocator.dart';
 import 'dart:math' show cos, sqrt, asin;
 import 'dart:async';
 
-// Importación de tus datos y servicios
+// Importación de datos y servicios
 import 'package:ultreia_ai/core/data/caminos_completos.dart';
 import 'package:ultreia_ai/core/services/gemini_service.dart';
 
@@ -28,29 +28,30 @@ class _HomePageState extends State<HomePage> {
   String nombreUsuario = "Peregrino";
   String caminoUsuario = "Camino Aragonés";
 
-  // ESTADO
+  // ESTADO DE LA APP
   bool estoyEnElCamino = false;
   bool isLoadingAI = false;
-  bool tieneNotificaciones = false;
-  String aiSummary = "Esperando a que actives tu ubicación...";
+  bool tieneNotificaciones = true; // Punto rojo de la campana activo
+  String aiSummary =
+      "Activa el interruptor para que Ana te ubique en el Camino.";
 
-  // DATOS DE RUTA
+  // DATOS DE LA RUTA
   List<Map<String, dynamic>> etapasDelCamino = [];
   int indiceEtapaActual = 0;
 
   @override
   void initState() {
     super.initState();
-    _escucharDatosUsuario(); // Escucha constante a Firebase
+    _escucharDatosUsuario();
   }
 
   @override
   void dispose() {
-    _userSubscription?.cancel(); // Limpieza al cerrar
+    _userSubscription?.cancel();
     super.dispose();
   }
 
-  // 1. ESCUCHA EN TIEMPO REAL (Evita campos en blanco)
+  // 1. ESCUCHA EN TIEMPO REAL (Evita que los datos salgan en blanco)
   void _escucharDatosUsuario() {
     final user = FirebaseAuth.instance.currentUser;
     if (user != null) {
@@ -79,14 +80,12 @@ class _HomePageState extends State<HomePage> {
       etapasDelCamino = CaminosData.aragones;
     } else if (caminoUsuario.contains("Portugués")) {
       etapasDelCamino = CaminosData.portugues;
-    } else if (caminoUsuario.contains("Primitivo")) {
-      etapasDelCamino = CaminosData.primitivo;
     } else {
       etapasDelCamino = CaminosData.aragones;
     }
   }
 
-  // 2. GEOLOCALIZACIÓN
+  // 2. GEOLOCALIZACIÓN Y ANA (IA)
   Future<void> _ubicarPeregrino() async {
     setState(() {
       isLoadingAI = true;
@@ -113,13 +112,12 @@ class _HomePageState extends State<HomePage> {
 
       setState(() {
         indiceEtapaActual = indexMasCercano;
-        isLoadingAI = false;
       });
 
-      _consultarHospitaleroIA();
+      await _consultarHospitaleroIA();
     } catch (e) {
       setState(() {
-        aiSummary = "Error de GPS. Revisa los permisos de Safari.";
+        aiSummary = "Error de GPS. Revisa los permisos en Safari.";
         isLoadingAI = false;
       });
     }
@@ -135,14 +133,13 @@ class _HomePageState extends State<HomePage> {
     return 12742 * asin(sqrt(a));
   }
 
-  // 3. IA Y MAPAS
   Future<void> _consultarHospitaleroIA() async {
     if (etapasDelCamino.isEmpty) return;
     setState(() => isLoadingAI = true);
     final etapa = etapasDelCamino[indiceEtapaActual];
     try {
       final prompt =
-          "Eres el Hospitalero de $nombreUsuario. Estás en la etapa: ${etapa["nombre"]}. Distancia: ${etapa["distancia"]} km. Haz un resumen útil y místico de 80 palabras.";
+          "Eres el Hospitalero de $nombreUsuario en el Camino Aragonés. Estás en la etapa: ${etapa["nombre"]}. Distancia: ${etapa["distancia"]} km. Haz un resumen útil y místico de 80 palabras.";
       final res = await _gemini.enviarMensaje(prompt);
       setState(() {
         aiSummary = res;
@@ -156,25 +153,7 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  Future<void> _abrirMapaExterno() async {
-    final etapa = etapasDelCamino[indiceEtapaActual];
-    final String url =
-        "https://www.google.com/maps/search/?api=1&query=${etapa['lat']},${etapa['lng']}";
-    final Uri uri = Uri.parse(url);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
-  }
-
-  void _navegar(int salto) {
-    int nuevo = indiceEtapaActual + salto;
-    if (nuevo >= 0 && nuevo < etapasDelCamino.length) {
-      setState(() => indiceEtapaActual = nuevo);
-      _consultarHospitaleroIA();
-    }
-  }
-
-  // 4. INTERFAZ (UI)
+  // 3. INTERFAZ DE USUARIO (BUILD)
   @override
   Widget build(BuildContext context) {
     const Color primaryColor = Color(0xFF0D3B66);
@@ -243,6 +222,30 @@ class _HomePageState extends State<HomePage> {
               ],
             ),
           ),
+          // CAMPANA DE AVISOS CON PUNTO ROJO
+          GestureDetector(
+            onTap: _abrirAvisos,
+            child: Stack(
+              children: [
+                const Icon(Icons.notifications_active_outlined,
+                    color: Colors.black54, size: 30),
+                if (tieneNotificaciones)
+                  Positioned(
+                    right: 0,
+                    top: 0,
+                    child: Container(
+                      width: 12,
+                      height: 12,
+                      decoration: BoxDecoration(
+                          color: Colors.red,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 2)),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
           IconButton(
             icon: const Icon(Icons.power_settings_new,
                 color: Colors.redAccent, size: 28),
@@ -415,8 +418,55 @@ class _HomePageState extends State<HomePage> {
       ]),
     );
   }
+
+  void _abrirAvisos() {
+    setState(() => tieneNotificaciones = false);
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFFFDFCF0),
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (context) => const Padding(
+        padding: EdgeInsets.all(24.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text("ESTADO DEL CAMINO",
+                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
+            Divider(height: 30),
+            ListTile(
+                leading: Icon(Icons.wb_sunny, color: Colors.orange),
+                title: Text("Somport: Despejado, precaución con el viento.")),
+            ListTile(
+                leading: Icon(Icons.hotel, color: Colors.blue),
+                title: Text("Albergues Jaca: Abierto y con plazas.")),
+            SizedBox(height: 20),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _navegar(int salto) {
+    int nuevo = indiceEtapaActual + salto;
+    if (nuevo >= 0 && nuevo < etapasDelCamino.length) {
+      setState(() => indiceEtapaActual = nuevo);
+      _consultarHospitaleroIA();
+    }
+  }
+
+  Future<void> _abrirMapaExterno() async {
+    final etapa = etapasDelCamino[indiceEtapaActual];
+    final String url =
+        "https://www.google.com/maps/search/?api=1&query=${etapa['lat']},${etapa['lng']}";
+    final Uri uri = Uri.parse(url);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
+  }
 }
 
+// COMPONENTES AUXILIARES
 class _OpBtn extends StatelessWidget {
   final IconData icon;
   final String label;

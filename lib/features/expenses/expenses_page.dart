@@ -10,184 +10,152 @@ class ExpensesPage extends StatefulWidget {
 }
 
 class _ExpensesPageState extends State<ExpensesPage> {
-  final _conceptController = TextEditingController();
-  final _amountController = TextEditingController();
-  String _selectedCategory = 'Comida';
-  final userId = FirebaseAuth.instance.currentUser?.uid;
+  final TextEditingController _montoController = TextEditingController();
+  final TextEditingController _descController = TextEditingController();
 
-  // AGREGAR GASTO A FIRESTORE
-  Future<void> _addExpense() async {
-    if (_conceptController.text.isEmpty || _amountController.text.isEmpty)
-      return;
-
-    await FirebaseFirestore.instance
+  // PONER A CERO (Borrado masivo)
+  Future<void> _resetearTodo() async {
+    final user = FirebaseAuth.instance.currentUser;
+    final docs = await FirebaseFirestore.instance
         .collection('users')
-        .doc(userId)
-        .collection('expenses')
-        .add({
-      'concepto': _conceptController.text.trim(),
-      'monto': double.tryParse(_amountController.text) ?? 0.0,
-      'categoria': _selectedCategory,
-      'fecha': FieldValue.serverTimestamp(),
-    });
+        .doc(user!.uid)
+        .collection('gastos')
+        .get();
+    final batch = FirebaseFirestore.instance.batch();
+    for (var doc in docs.docs) {
+      batch.delete(doc.reference);
+    }
+    await batch.commit();
+  }
 
-    _conceptController.clear();
-    _amountController.clear();
-    if (mounted) Navigator.pop(context);
+  // DIÁLOGO PARA AÑADIR O MODIFICAR
+  void _mostrarDialogo({String? id, double? monto, String? desc}) {
+    if (id != null) {
+      _montoController.text = monto.toString();
+      _descController.text = desc!;
+    } else {
+      _montoController.clear();
+      _descController.clear();
+    }
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(id == null ? "Nuevo Gasto" : "Editar Gasto"),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(
+              controller: _montoController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: "Euros")),
+          TextField(
+              controller: _descController,
+              decoration: const InputDecoration(labelText: "Concepto")),
+        ]),
+        actions: [
+          ElevatedButton(
+              onPressed: () async {
+                final user = FirebaseAuth.instance.currentUser;
+                final data = {
+                  'monto': double.parse(_montoController.text),
+                  'descripcion': _descController.text,
+                  'fecha': id == null ? Timestamp.now() : null,
+                };
+                if (id == null) {
+                  await FirebaseFirestore.instance
+                      .collection('users')
+                      .doc(user!.uid)
+                      .collection('gastos')
+                      .add(data);
+                } else {
+                  await FirebaseFirestore.instance
+                      .collection('users')
+                      .doc(user!.uid)
+                      .collection('gastos')
+                      .doc(id)
+                      .update({
+                    'monto': data['monto'],
+                    'descripcion': data['descripcion']
+                  });
+                }
+                Navigator.pop(context);
+              },
+              child: const Text("Guardar")),
+        ],
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    const Color azul = Color(0xFF0D3B66);
-
+    final user = FirebaseAuth.instance.currentUser;
     return Scaffold(
-      backgroundColor: const Color(0xFFFDFCF0),
       appBar: AppBar(
-        title: const Text("CONTROL DE GASTOS",
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-        backgroundColor: azul,
-        foregroundColor: Colors.white,
-      ),
-      body: Column(
-        children: [
-          _buildTotalSummary(azul),
-          Expanded(child: _buildExpensesList(azul)),
+        title: const Text("GASTOS",
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        backgroundColor: const Color(0xFF0D3B66),
+        iconTheme: const IconThemeData(color: Colors.white),
+        actions: [
+          IconButton(
+              icon: const Icon(Icons.delete_forever), onPressed: _resetearTodo)
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: const Color(0xFFFFCC00),
-        onPressed: () => _showAddDialog(azul),
-        child: const Icon(Icons.add, color: azul),
-      ),
-    );
-  }
+      body: StreamBuilder<QuerySnapshot>(
+        stream: FirebaseFirestore.instance
+            .collection('users')
+            .doc(user!.uid)
+            .collection('gastos')
+            .orderBy('fecha', descending: true)
+            .snapshots(),
+        builder: (context, snapshot) {
+          if (!snapshot.hasData)
+            return const Center(child: CircularProgressIndicator());
+          double total = 0;
+          for (var d in snapshot.data!.docs) {
+            total += (d['monto'] as num).toDouble();
+          }
 
-  // WIDGET: RESUMEN TOTAL GASTADO
-  Widget _buildTotalSummary(Color color) {
-    return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance
-          .collection('users')
-          .doc(userId)
-          .collection('expenses')
-          .snapshots(),
-      builder: (context, snapshot) {
-        double total = 0;
-        if (snapshot.hasData) {
-          total = snapshot.data!.docs
-              .fold(0, (sum, doc) => sum + (doc['monto'] as double));
-        }
-        return Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(25),
-          color: color,
-          child: Column(
-            children: [
-              const Text("TOTAL INVERTIDO",
-                  style: TextStyle(color: Colors.white70, fontSize: 12)),
-              Text("${total.toStringAsFixed(2)} €",
-                  style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 32,
-                      fontWeight: FontWeight.bold)),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  // WIDGET: LISTA DE GASTOS
-  Widget _buildExpensesList(Color color) {
-    return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance
-          .collection('users')
-          .doc(userId)
-          .collection('expenses')
-          .orderBy('fecha', descending: true)
-          .snapshots(),
-      builder: (context, snapshot) {
-        if (!snapshot.hasData)
-          return const Center(child: CircularProgressIndicator());
-        final docs = snapshot.data!.docs;
-        return ListView.builder(
-          padding: const EdgeInsets.all(15),
-          itemCount: docs.length,
-          itemBuilder: (context, index) {
-            final item = docs[index];
-            return Card(
-              color: Colors.white,
-              elevation: 0,
-              margin: const EdgeInsets.only(bottom: 10),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(15),
-                  side: const BorderSide(color: Colors.black12)),
-              child: ListTile(
-                leading: _getCategoryIcon(item['categoria']),
-                title: Text(item['concepto'],
-                    style: const TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: Text(item['categoria']),
-                trailing: Text("-${item['monto']} €",
+          return Column(children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(25),
+              color: const Color(0xFFFFCC00),
+              child: Column(children: [
+                const Text("TOTAL ACUMULADO",
+                    style: TextStyle(fontWeight: FontWeight.bold)),
+                Text("${total.toStringAsFixed(2)} €",
                     style: const TextStyle(
-                        color: Colors.red, fontWeight: FontWeight.bold)),
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  Widget _getCategoryIcon(String cat) {
-    switch (cat) {
-      case 'Comida':
-        return const Icon(Icons.restaurant, color: Colors.orange);
-      case 'Albergue':
-        return const Icon(Icons.bed, color: Colors.blue);
-      default:
-        return const Icon(Icons.shopping_bag, color: Colors.grey);
-    }
-  }
-
-  // DIÁLOGO PARA AÑADIR GASTO
-  void _showAddDialog(Color color) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (context) => Padding(
-        padding: EdgeInsets.only(
-            bottom: MediaQuery.of(context).viewInsets.bottom,
-            left: 20,
-            right: 20,
-            top: 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-                controller: _conceptController,
-                decoration: const InputDecoration(labelText: "Concepto")),
-            TextField(
-                controller: _amountController,
-                decoration: const InputDecoration(labelText: "Cantidad (€)"),
-                keyboardType: TextInputType.number),
-            DropdownButton<String>(
-              value: _selectedCategory,
-              isExpanded: true,
-              items: ['Comida', 'Albergue', 'Otros']
-                  .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-                  .toList(),
-              onChanged: (v) => setState(() => _selectedCategory = v!),
+                        fontSize: 32,
+                        fontWeight: FontWeight.w900,
+                        color: Color(0xFF0D3B66))),
+              ]),
             ),
-            const SizedBox(height: 20),
-            ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                    backgroundColor: color,
-                    foregroundColor: Colors.white,
-                    minimumSize: const Size(double.infinity, 50)),
-                onPressed: _addExpense,
-                child: const Text("ANOTAR GASTO")),
-            const SizedBox(height: 20),
-          ],
-        ),
+            Expanded(
+              child: ListView.builder(
+                itemCount: snapshot.data!.docs.length,
+                itemBuilder: (context, index) {
+                  var doc = snapshot.data!.docs[index];
+                  return ListTile(
+                    leading: const Icon(Icons.euro, color: Colors.green),
+                    title: Text(doc['descripcion']),
+                    subtitle: Text(
+                        "${(doc['fecha'] as Timestamp).toDate().toString().substring(0, 10)}"),
+                    trailing: Text("${doc['monto']} €",
+                        style: const TextStyle(fontWeight: FontWeight.bold)),
+                    onTap: () => _mostrarDialogo(
+                        id: doc.id,
+                        monto: doc['monto'],
+                        desc: doc['descripcion']),
+                  );
+                },
+              ),
+            ),
+          ]);
+        },
+      ),
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: const Color(0xFF0D3B66),
+        child: const Icon(Icons.add, color: Colors.white),
+        onPressed: () => _mostrarDialogo(),
       ),
     );
   }
