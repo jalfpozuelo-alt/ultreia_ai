@@ -1,69 +1,44 @@
-import 'dart:convert';
-import 'package:http/http.dart' as http;
-import 'package:flutter/foundation.dart';
+import 'package:google_generative_ai/google_generative_ai.dart';
 
 class GeminiService {
-  final String apiKey = "AIzaSyCBKz86JzZo0STW5mcO96NFyr8DUdfeXj0";
+  // 🔑 Tu llave actual (¡recuerda lo del repositorio privado!)
+  final String _apiKey = "AIzaSyCxQ7-lZuQcykNvqIjtv4r5i3tOarvZerQ";
 
-  // Usamos el modelo que ya sabemos que funciona: gemini-3-flash-preview
-  final String _url =
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent";
+  late GenerativeModel _model;
 
-  Future<String> enviarMensaje(String mensaje) async {
+  GeminiService() {
+    // Usamos gemini-1.5-flash: es rápido, gratuito y estable
+    _model = GenerativeModel(
+      model: 'gemini-1.5-flash',
+      apiKey: _apiKey,
+    );
+  }
+
+  // Método principal que usa tu Home Page
+  Future<String> enviarMensaje(String prompt) async {
     try {
-      final response = await http.post(
-        Uri.parse("$_url?key=$apiKey"),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          "contents": [
-            {
-              "parts": [
-                {
-                  "text":
-                      "Eres Ultreia AI, hospitalero de Alfonso. Responde breve: $mensaje"
-                }
-              ]
-            }
-          ]
-        }),
-      );
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        return data['candidates'][0]['content']['parts'][0]['text'];
+      final content = [Content.text(prompt)];
+      final response = await _model.generateContent(content);
+
+      if (response.text != null) {
+        return response.text!;
+      } else {
+        return "El Hospitalero IA está en silencio... prueba de nuevo.";
       }
-      return "Error en la conexión.";
     } catch (e) {
-      return "Error de red.";
+      print("❌ ERROR IA: $e");
+
+      // Mensajes de ayuda según el error
+      if (e.toString().contains('API_KEY_INVALID')) {
+        return "Error: Clave bloqueada por seguridad. Genera una nueva.";
+      }
+      return "Error de conexión con el Hospitalero IA.";
     }
   }
 
-  // NUEVO MÉTODO PARA EL RESUMEN DE LA ETAPA
+  // Método extra por si lo usas en otras pantallas
   Future<String> obtenerResumenEtapa(String etapa) async {
-    try {
-      final response = await http.post(
-        Uri.parse("$_url?key=$apiKey"),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          "contents": [
-            {
-              "parts": [
-                {
-                  "text":
-                      "Eres un experto historiador y guía del Camino de Santiago. Describe de forma evocadora, práctica y breve (máximo 150 palabras) la etapa del Camino de Madrid: $etapa. Destaca la belleza, el terreno y un consejo clave. Termina con ¡Buen Camino!"
-                }
-              ]
-            }
-          ]
-        }),
-      );
-
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        return data['candidates'][0]['content']['parts'][0]['text'];
-      }
-      return "No se pudo cargar el resumen de la etapa.";
-    } catch (e) {
-      return "Error al conectar con el hospitalero virtual.";
-    }
+    return enviarMensaje(
+        "Eres un experto guía del Camino. Describe brevemente la etapa: $etapa. Da un consejo y termina con ¡Buen Camino!");
   }
 }

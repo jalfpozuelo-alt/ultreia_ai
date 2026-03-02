@@ -32,7 +32,8 @@ class _HomePageState extends State<HomePage> {
   bool estoyEnElCamino = false;
   bool isLoadingAI = false;
   bool tieneNotificaciones = true;
-  bool _primeraCargaRealizada = false; // Para evitar geolocalización infinita
+  bool _ubicacionInicialRealizada =
+      false; // Control para la geolocalización al entrar
   String aiSummary = "Consultando al Hospitalero IA...";
 
   // DATOS DE LA RUTA
@@ -61,20 +62,17 @@ class _HomePageState extends State<HomePage> {
           .snapshots()
           .listen((doc) {
         if (doc.exists && mounted) {
-          bool estadoPrevio = estoyEnElCamino;
-
           setState(() {
             nombreUsuario = doc.data()?['nombre'] ?? "Peregrino";
             caminoUsuario = doc.data()?['camino'] ?? "Camino Aragonés";
-            // LEER EL ESTADO GUARDADO
+            // Recordamos si el interruptor estaba encendido
             estoyEnElCamino = doc.data()?['enCamino'] ?? false;
             _asignarEtapasSegunCamino();
           });
 
-          // SI ESTÁ ACTIVADO: Geolocalización automática al entrar o al cambiar a true
-          if (estoyEnElCamino &&
-              (!_primeraCargaRealizada || (!estadoPrevio && estoyEnElCamino))) {
-            _primeraCargaRealizada = true;
+          // Si el usuario ya estaba "en el camino", geolocalizamos automáticamente al entrar
+          if (estoyEnElCamino && !_ubicacionInicialRealizada) {
+            _ubicacionInicialRealizada = true;
             _ubicarPeregrino();
           }
         }
@@ -101,7 +99,7 @@ class _HomePageState extends State<HomePage> {
     if (!mounted) return;
     setState(() {
       isLoadingAI = true;
-      aiSummary = "Localizando tu posición en el Camino...";
+      aiSummary = "Localizando tu posición en el mapa...";
     });
 
     try {
@@ -131,7 +129,7 @@ class _HomePageState extends State<HomePage> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          aiSummary = "Error de GPS. Asegúrate de tener la ubicación activa.";
+          aiSummary = "No puedo encontrarte. Revisa el GPS de tu iPhone.";
           isLoadingAI = false;
         });
       }
@@ -153,9 +151,9 @@ class _HomePageState extends State<HomePage> {
     setState(() => isLoadingAI = true);
     final etapa = etapasDelCamino[indiceEtapaActual];
     try {
-      // PROMPT ACTUALIZADO CON EL NUEVO NOMBRE
+      // Prompt actualizado con el nuevo nombre: Hospitalero IA
       final prompt =
-          "Actúa como el Hospitalero IA del Camino. Saluda a $nombreUsuario. Estás en la etapa de ${etapa["nombre"]}. Distancia: ${etapa["distancia"]} km. Haz un resumen místico y práctico de 60 palabras.";
+          "Actúa como el Hospitalero IA del Camino. Saluda a $nombreUsuario. Estás en la etapa de ${etapa["nombre"]}. Distancia: ${etapa["distancia"]} km. Haz un resumen místico y práctico de 70 palabras.";
 
       final res = await _gemini.enviarMensaje(prompt);
 
@@ -167,15 +165,14 @@ class _HomePageState extends State<HomePage> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          aiSummary =
-              "El Hospitalero IA está descansando. Inténtalo más tarde.";
+          aiSummary = "El Hospitalero IA ha tenido un problema de conexión.";
           isLoadingAI = false;
         });
       }
     }
   }
 
-  // 3. INTERFAZ
+  // 3. INTERFAZ DE USUARIO
   @override
   Widget build(BuildContext context) {
     const Color primaryColor = Color(0xFF0D3B66);
@@ -301,7 +298,7 @@ class _HomePageState extends State<HomePage> {
             activeColor: Colors.green,
             onChanged: (val) async {
               setState(() => estoyEnElCamino = val);
-              // GUARDAR ESTADO EN FIREBASE
+              // Guardamos la decisión en Firebase para que sea recordada
               final user = FirebaseAuth.instance.currentUser;
               if (user != null) {
                 await FirebaseFirestore.instance
@@ -396,7 +393,7 @@ class _HomePageState extends State<HomePage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            const Text("INFORME HOSPITALERO IA", // NOMBRE ACTUALIZADO
+            const Text("INFORME HOSPITALERO IA", // Título actualizado
                 style: TextStyle(
                     fontWeight: FontWeight.w900,
                     fontSize: 10,
@@ -486,6 +483,7 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> _abrirMapaExterno() async {
     final etapa = etapasDelCamino[indiceEtapaActual];
+    // Corrección de la URL de Google Maps
     final String url =
         "https://www.google.com/maps/search/?api=1&query=${etapa['lat']},${etapa['lng']}";
     final Uri uri = Uri.parse(url);
@@ -495,7 +493,6 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
-// COMPONENTES AUXILIARES
 class _OpBtn extends StatelessWidget {
   final IconData icon;
   final String label;
