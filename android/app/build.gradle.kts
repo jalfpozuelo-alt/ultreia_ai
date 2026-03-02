@@ -1,5 +1,8 @@
 plugins {
     id("com.android.application")
+    // START: FlutterFire Configuration
+    id("com.google.gms.google-services")
+    // END: FlutterFire Configuration
     id("kotlin-android")
     // El plugin de Flutter debe aplicarse después de los de Android y Kotlin.
     id("dev.flutter.flutter-gradle-plugin")
