@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart';
 
 class GeminiService {
-  final String apiKey = "AIzaSyA2QBe5F21H-1IFIFTv2xvVMLSuxPpc_3I";
+  final String apiKey = "AIzaSyCBKz86JzZo0STW5mcO96NFyr8DUdfeXj0";
 
   // Usamos el modelo que ya sabemos que funciona: gemini-3-flash-preview
   final String _url =
