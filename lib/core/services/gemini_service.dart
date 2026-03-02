@@ -1,14 +1,13 @@
 import 'package:google_generative_ai/google_generative_ai.dart';
 
 class GeminiService {
-  // 🔑 1. Genera una clave NUEVA en AI Studio (https://aistudio.google.com/)
-  // 🔑 2. Pégala aquí dentro de las comillas:
-  final String _apiKey = "AIzaSyDLta8BDFSOsTjuy9UHJ4RIgMo2nhrKzPM";
+  // 🔑 PEGA AQUÍ LA CLAVE DEL PROYECTO NUEVO
+  final String _apiKey = "AIzaSyBRCQd5rQ5nD6k-PKo_sxEAcm45uBxkZdM";
 
   late GenerativeModel _model;
 
   GeminiService() {
-    // ACTUALIZACIÓN 2026: Usamos gemini-3-flash
+    // ACTUALIZACIÓN MARZO 2026: El modelo estable es gemini-3-flash
     _model = GenerativeModel(
       model: 'gemini-3-flash',
       apiKey: _apiKey,
@@ -23,12 +22,16 @@ class GeminiService {
       if (response.text != null) {
         return response.text!;
       } else {
-        return "El Hospitalero IA está en silencio... prueba de nuevo.";
+        return "El Hospitalero IA está descansando un momento...";
       }
     } catch (e) {
-      // Si falla, nos devolverá el error real para saber qué pasa
-      print("❌ ERROR IA: $e");
-      return "Error: Modelo no encontrado o Key inválida. Revisa AI Studio.";
+      // 🕵️ Diagnóstico directo al móvil
+      String errorFull = e.toString();
+      if (errorFull.contains('404'))
+        return "Error: Modelo gemini-3-flash no encontrado.";
+      if (errorFull.contains('403'))
+        return "Error: Google ha bloqueado la clave (Permiso denegado).";
+      return "Error de conexión: ${errorFull.split(':').last}";
     }
   }
 }
