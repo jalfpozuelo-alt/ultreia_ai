@@ -1,14 +1,15 @@
 import 'package:google_generative_ai/google_generative_ai.dart';
 
 class GeminiService {
-  // 🔑 PEGA AQUÍ LA LLAVE NUEVA QUE ACABAS DE CREAR
-  final String _apiKey = "AIzaSyDLta8BDFSOsTjuy9UHJ4RIgMo2nhrKzPM";
+  // 🔑 USA UNA CLAVE NUEVA CREADA DESPUÉS DE HACER EL REPO PRIVADO
+  final String _apiKey = "AIzaSyCfNM2mI3QUIwh75ZADz1vw-YlRv2SRtmU";
 
   late GenerativeModel _model;
 
   GeminiService() {
+    // CORRECCIÓN 2026: Usamos gemini-3-flash
     _model = GenerativeModel(
-      model: 'gemini-1.5-flash',
+      model: 'gemini-3-flash',
       apiKey: _apiKey,
     );
   }
@@ -21,16 +22,12 @@ class GeminiService {
       if (response.text != null) {
         return response.text!;
       } else {
-        return "El Hospitalero IA está en silencio...";
+        return "El Hospitalero IA está en silencio... prueba de nuevo.";
       }
     } catch (e) {
-      // 🕵️ Esto nos dirá el error real en la pantalla
-      String errorMsg = e.toString();
-      if (errorMsg.contains('API_KEY_INVALID'))
-        return "Error: Llave no válida.";
-      if (errorMsg.contains('PERMISSION_DENIED'))
-        return "Error: Google ha bloqueado esta llave.";
-      return "Error de conexión: ${errorMsg.split(':').last}";
+      print("❌ ERROR IA: $e");
+      // Si ves el error de "not found" otra vez, es que la Key necesita refrescarse
+      return "Error de conexión. Revisa la Key o el modelo en AI Studio.";
     }
   }
 }
