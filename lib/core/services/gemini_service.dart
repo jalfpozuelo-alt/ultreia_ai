@@ -1,13 +1,13 @@
 import 'package:google_generative_ai/google_generative_ai.dart';
 
 class GeminiService {
-  // 🔑 PON AQUÍ TU API KEY NUEVA (ASEGÚRATE DE QUE NO TENGA ESPACIOS)
-  final String _apiKey = "AIzaSyDsEnlFKWsdHyTQKm8R5BSNkt5cqjykGSE";
+  // 🔑 PASO VITAL: Pega aquí tu clave nueva de Google AI Studio
+  final String _apiKey = "AIzaSyAYWYYnrot_xcLz6sur3Oivpewrsz6WsJQ";
 
   late GenerativeModel _model;
 
   GeminiService() {
-    // Usamos el modelo real: gemini-1.5-flash
+    // Usamos el modelo 'gemini-1.5-flash', que es el más estable y gratuito.
     _model = GenerativeModel(
       model: 'gemini-1.5-flash',
       apiKey: _apiKey,
@@ -25,8 +25,9 @@ class GeminiService {
         return "El Hospitalero IA está en silencio... prueba de nuevo.";
       }
     } catch (e) {
+      // Si hay error, lo veremos en la consola del ordenador
       print("❌ ERROR IA: $e");
-      return "Error de conexión con el Hospitalero IA. Revisa tu conexión o la Key.";
+      return "Error de conexión. Revisa la Key en Google AI Studio.";
     }
   }
 }
