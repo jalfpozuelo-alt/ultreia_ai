@@ -1,13 +1,14 @@
 import 'package:google_generative_ai/google_generative_ai.dart';
 
 class GeminiService {
-  // 🔑 USA UNA CLAVE NUEVA CREADA DESPUÉS DE HACER EL REPO PRIVADO
-  final String _apiKey = "AIzaSyCfNM2mI3QUIwh75ZADz1vw-YlRv2SRtmU";
+  // 🔑 1. Genera una clave NUEVA en AI Studio (https://aistudio.google.com/)
+  // 🔑 2. Pégala aquí dentro de las comillas:
+  final String _apiKey = "AIzaSyDLta8BDFSOsTjuy9UHJ4RIgMo2nhrKzPM";
 
   late GenerativeModel _model;
 
   GeminiService() {
-    // CORRECCIÓN 2026: Usamos gemini-3-flash
+    // ACTUALIZACIÓN 2026: Usamos gemini-3-flash
     _model = GenerativeModel(
       model: 'gemini-3-flash',
       apiKey: _apiKey,
@@ -25,9 +26,9 @@ class GeminiService {
         return "El Hospitalero IA está en silencio... prueba de nuevo.";
       }
     } catch (e) {
+      // Si falla, nos devolverá el error real para saber qué pasa
       print("❌ ERROR IA: $e");
-      // Si ves el error de "not found" otra vez, es que la Key necesita refrescarse
-      return "Error de conexión. Revisa la Key o el modelo en AI Studio.";
+      return "Error: Modelo no encontrado o Key inválida. Revisa AI Studio.";
     }
   }
 }
