@@ -1,20 +1,19 @@
 import 'package:google_generative_ai/google_generative_ai.dart';
 
 class GeminiService {
-  // 🔑 Tu llave actual (¡recuerda lo del repositorio privado!)
+  // 🔑 PON AQUÍ TU API KEY NUEVA (ASEGÚRATE DE QUE NO TENGA ESPACIOS)
   final String _apiKey = "AIzaSyDsEnlFKWsdHyTQKm8R5BSNkt5cqjykGSE";
 
   late GenerativeModel _model;
 
   GeminiService() {
-    // Usamos gemini-1.5-flash: es rápido, gratuito y estable
+    // Usamos el modelo real: gemini-1.5-flash
     _model = GenerativeModel(
       model: 'gemini-1.5-flash',
       apiKey: _apiKey,
     );
   }
 
-  // Método principal que usa tu Home Page
   Future<String> enviarMensaje(String prompt) async {
     try {
       final content = [Content.text(prompt)];
@@ -27,18 +26,7 @@ class GeminiService {
       }
     } catch (e) {
       print("❌ ERROR IA: $e");
-
-      // Mensajes de ayuda según el error
-      if (e.toString().contains('API_KEY_INVALID')) {
-        return "Error: Clave bloqueada por seguridad. Genera una nueva.";
-      }
-      return "Error de conexión con el Hospitalero IA.";
+      return "Error de conexión con el Hospitalero IA. Revisa tu conexión o la Key.";
     }
-  }
-
-  // Método extra por si lo usas en otras pantallas
-  Future<String> obtenerResumenEtapa(String etapa) async {
-    return enviarMensaje(
-        "Eres un experto guía del Camino. Describe brevemente la etapa: $etapa. Da un consejo y termina con ¡Buen Camino!");
   }
 }
