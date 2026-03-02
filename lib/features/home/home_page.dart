@@ -31,9 +31,9 @@ class _HomePageState extends State<HomePage> {
   // ESTADO DE LA APP
   bool estoyEnElCamino = false;
   bool isLoadingAI = false;
-  bool tieneNotificaciones = true; // Punto rojo de la campana activo
-  String aiSummary =
-      "Activa el interruptor para que Ana te ubique en el Camino.";
+  bool tieneNotificaciones = true;
+  bool _primeraCargaRealizada = false; // Para evitar geolocalización infinita
+  String aiSummary = "Consultando al Hospitalero IA...";
 
   // DATOS DE LA RUTA
   List<Map<String, dynamic>> etapasDelCamino = [];
@@ -51,7 +51,7 @@ class _HomePageState extends State<HomePage> {
     super.dispose();
   }
 
-  // 1. ESCUCHA EN TIEMPO REAL (Evita que los datos salgan en blanco)
+  // 1. ESCUCHA EN TIEMPO REAL Y PERSISTENCIA
   void _escucharDatosUsuario() {
     final user = FirebaseAuth.instance.currentUser;
     if (user != null) {
@@ -61,11 +61,22 @@ class _HomePageState extends State<HomePage> {
           .snapshots()
           .listen((doc) {
         if (doc.exists && mounted) {
+          bool estadoPrevio = estoyEnElCamino;
+
           setState(() {
             nombreUsuario = doc.data()?['nombre'] ?? "Peregrino";
             caminoUsuario = doc.data()?['camino'] ?? "Camino Aragonés";
+            // LEER EL ESTADO GUARDADO
+            estoyEnElCamino = doc.data()?['enCamino'] ?? false;
             _asignarEtapasSegunCamino();
           });
+
+          // SI ESTÁ ACTIVADO: Geolocalización automática al entrar o al cambiar a true
+          if (estoyEnElCamino &&
+              (!_primeraCargaRealizada || (!estadoPrevio && estoyEnElCamino))) {
+            _primeraCargaRealizada = true;
+            _ubicarPeregrino();
+          }
         }
       });
     }
@@ -85,11 +96,12 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  // 2. GEOLOCALIZACIÓN Y ANA (IA)
+  // 2. GEOLOCALIZACIÓN Y HOSPITALERO IA
   Future<void> _ubicarPeregrino() async {
+    if (!mounted) return;
     setState(() {
       isLoadingAI = true;
-      aiSummary = "Localizando tu posición real...";
+      aiSummary = "Localizando tu posición en el Camino...";
     });
 
     try {
@@ -110,16 +122,19 @@ class _HomePageState extends State<HomePage> {
         }
       }
 
-      setState(() {
-        indiceEtapaActual = indexMasCercano;
-      });
-
-      await _consultarHospitaleroIA();
+      if (mounted) {
+        setState(() {
+          indiceEtapaActual = indexMasCercano;
+        });
+        await _consultarHospitaleroIA();
+      }
     } catch (e) {
-      setState(() {
-        aiSummary = "Error de GPS. Revisa los permisos en Safari.";
-        isLoadingAI = false;
-      });
+      if (mounted) {
+        setState(() {
+          aiSummary = "Error de GPS. Asegúrate de tener la ubicación activa.";
+          isLoadingAI = false;
+        });
+      }
     }
   }
 
@@ -138,27 +153,29 @@ class _HomePageState extends State<HomePage> {
     setState(() => isLoadingAI = true);
     final etapa = etapasDelCamino[indiceEtapaActual];
     try {
+      // PROMPT ACTUALIZADO CON EL NUEVO NOMBRE
       final prompt =
-          "Actúa como Ana, la Hospitalera del Camino. Saluda a $nombreUsuario. Estás en la etapa de ${etapa["nombre"]}. Distancia: ${etapa["distancia"]} km. Haz un resumen místico de 60 palabras.";
+          "Actúa como el Hospitalero IA del Camino. Saluda a $nombreUsuario. Estás en la etapa de ${etapa["nombre"]}. Distancia: ${etapa["distancia"]} km. Haz un resumen místico y práctico de 60 palabras.";
 
       final res = await _gemini.enviarMensaje(prompt);
 
       if (!mounted) return;
-
       setState(() {
         aiSummary = res;
         isLoadingAI = false;
       });
     } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        aiSummary = "¡Buen camino! Hay niebla en la IA (Error de conexión).";
-        isLoadingAI = false;
-      });
+      if (mounted) {
+        setState(() {
+          aiSummary =
+              "El Hospitalero IA está descansando. Inténtalo más tarde.";
+          isLoadingAI = false;
+        });
+      }
     }
   }
 
-  // 3. INTERFAZ DE USUARIO (BUILD)
+  // 3. INTERFAZ
   @override
   Widget build(BuildContext context) {
     const Color primaryColor = Color(0xFF0D3B66);
@@ -227,7 +244,6 @@ class _HomePageState extends State<HomePage> {
               ],
             ),
           ),
-          // CAMPANA DE AVISOS CON PUNTO ROJO
           GestureDetector(
             onTap: _abrirAvisos,
             child: Stack(
@@ -283,8 +299,16 @@ class _HomePageState extends State<HomePage> {
           Switch(
             value: estoyEnElCamino,
             activeColor: Colors.green,
-            onChanged: (val) {
+            onChanged: (val) async {
               setState(() => estoyEnElCamino = val);
+              // GUARDAR ESTADO EN FIREBASE
+              final user = FirebaseAuth.instance.currentUser;
+              if (user != null) {
+                await FirebaseFirestore.instance
+                    .collection('users')
+                    .doc(user.uid)
+                    .update({'enCamino': val});
+              }
               if (val) _ubicarPeregrino();
             },
           ),
@@ -372,7 +396,7 @@ class _HomePageState extends State<HomePage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            const Text("INFORME ANA (IA)",
+            const Text("INFORME HOSPITALERO IA", // NOMBRE ACTUALIZADO
                 style: TextStyle(
                     fontWeight: FontWeight.w900,
                     fontSize: 10,
