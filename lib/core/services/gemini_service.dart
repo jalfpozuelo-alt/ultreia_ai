@@ -2,7 +2,7 @@ import 'package:google_generative_ai/google_generative_ai.dart';
 
 class GeminiService {
   // 🔑 Tu llave actual (¡recuerda lo del repositorio privado!)
-  final String _apiKey = "AIzaSyCxQ7-lZuQcykNvqIjtv4r5i3tOarvZerQ";
+  final String _apiKey = "AIzaSyDsEnlFKWsdHyTQKm8R5BSNkt5cqjykGSE";
 
   late GenerativeModel _model;
 

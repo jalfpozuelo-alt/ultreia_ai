@@ -32,8 +32,7 @@ class _HomePageState extends State<HomePage> {
   bool estoyEnElCamino = false;
   bool isLoadingAI = false;
   bool tieneNotificaciones = true;
-  bool _ubicacionInicialRealizada =
-      false; // Control para no geolocalizar en bucle
+  bool _ubicacionInicialRealizada = false;
   String aiSummary = "Consultando al Hospitalero IA...";
 
   // DATOS DE LA RUTA
@@ -65,12 +64,10 @@ class _HomePageState extends State<HomePage> {
           setState(() {
             nombreUsuario = doc.data()?['nombre'] ?? "Peregrino";
             caminoUsuario = doc.data()?['camino'] ?? "Camino Aragonés";
-            // Recordamos si el interruptor estaba ON
             estoyEnElCamino = doc.data()?['enCamino'] ?? false;
             _asignarEtapasSegunCamino();
           });
 
-          // Si el usuario ya estaba "en el camino", geolocalizamos al entrar
           if (estoyEnElCamino && !_ubicacionInicialRealizada) {
             _ubicacionInicialRealizada = true;
             _ubicarPeregrino();
@@ -127,7 +124,7 @@ class _HomePageState extends State<HomePage> {
       await _consultarHospitaleroIA();
     } catch (e) {
       setState(() {
-        aiSummary = "Error de GPS. Revisa los permisos en Safari.";
+        aiSummary = "Error de GPS. Revisa los permisos.";
         isLoadingAI = false;
       });
     }
@@ -136,10 +133,9 @@ class _HomePageState extends State<HomePage> {
   double _calcularDistancia(
       double lat1, double lon1, double lat2, double lon2) {
     var p = 0.017453292519943295;
-    var c = cos;
     var a = 0.5 -
-        c((lat2 - lat1) * p) / 2 +
-        c(lat1 * p) * c(lat2 * p) * (1 - c((lon2 - lon1) * p)) / 2;
+        cos((lat2 - lat1) * p) / 2 +
+        cos(lat1 * p) * cos(lat2 * p) * (1 - cos((lon2 - lon1) * p)) / 2;
     return 12742 * asin(sqrt(a));
   }
 
@@ -149,7 +145,7 @@ class _HomePageState extends State<HomePage> {
     final etapa = etapasDelCamino[indiceEtapaActual];
     try {
       final prompt =
-          "Actúa como el Hospitalero IA de $nombreUsuario. Estás en la etapa: ${etapa["nombre"]}. Distancia: ${etapa["distancia"]} km. Haz un resumen místico y práctico de 70 palabras.";
+          "Eres el Hospitalero IA de $nombreUsuario. Estás en la etapa: ${etapa["nombre"]}. Distancia: ${etapa["distancia"]} km. Haz un resumen breve y místico.";
       final res = await _gemini.enviarMensaje(prompt);
       if (!mounted) return;
       setState(() {
@@ -158,14 +154,13 @@ class _HomePageState extends State<HomePage> {
       });
     } catch (e) {
       setState(() {
-        aiSummary =
-            "¡Buen camino! El Hospitalero IA tiene niebla (Error de conexión).";
+        aiSummary = "Error de conexión con el Hospitalero IA.";
         isLoadingAI = false;
       });
     }
   }
 
-  // 3. INTERFAZ DE USUARIO (BUILD)
+  // 3. INTERFAZ (BUILD)
   @override
   Widget build(BuildContext context) {
     const Color primaryColor = Color(0xFF0D3B66);
@@ -234,6 +229,30 @@ class _HomePageState extends State<HomePage> {
               ],
             ),
           ),
+          // CAMPANA DE AVISOS (RECUPERADA)
+          GestureDetector(
+            onTap: _abrirAvisos,
+            child: Stack(
+              children: [
+                const Icon(Icons.notifications_active_outlined,
+                    color: Colors.black54, size: 30),
+                if (tieneNotificaciones)
+                  Positioned(
+                    right: 0,
+                    top: 0,
+                    child: Container(
+                      width: 12,
+                      height: 12,
+                      decoration: BoxDecoration(
+                          color: Colors.red,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 2)),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
           IconButton(
             icon: const Icon(Icons.power_settings_new,
                 color: Colors.redAccent, size: 28),
@@ -268,7 +287,6 @@ class _HomePageState extends State<HomePage> {
             activeColor: Colors.green,
             onChanged: (val) async {
               setState(() => estoyEnElCamino = val);
-              // Guardamos en Firebase para la próxima vez
               final user = FirebaseAuth.instance.currentUser;
               if (user != null) {
                 await FirebaseFirestore.instance
@@ -394,7 +412,9 @@ class _HomePageState extends State<HomePage> {
       mainAxisSpacing: 10,
       childAspectRatio: 2.1,
       children: [
+        _OpBtn(Icons.campaign, "TABLÓN", color, yellow, '/tablon'),
         _OpBtn(Icons.wallet, "GASTOS", color, yellow, '/gastos'),
+        _OpBtn(Icons.forum, "CHAT IA", color, yellow, '/chat'),
         _OpBtn(Icons.auto_stories, "DIARIO", color, yellow, '/diario'),
       ],
     );
@@ -413,6 +433,34 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  void _abrirAvisos() {
+    setState(() => tieneNotificaciones = false);
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFFFDFCF0),
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (context) => const Padding(
+        padding: EdgeInsets.all(24.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text("ESTADO DEL CAMINO",
+                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
+            Divider(height: 30),
+            ListTile(
+                leading: Icon(Icons.wb_sunny, color: Colors.orange),
+                title: Text("Somport: Despejado, precaución con el viento.")),
+            ListTile(
+                leading: Icon(Icons.hotel, color: Colors.blue),
+                title: Text("Albergues Jaca: Abierto y con plazas.")),
+            SizedBox(height: 20),
+          ],
+        ),
+      ),
+    );
+  }
+
   void _navegar(int salto) {
     int nuevo = indiceEtapaActual + salto;
     if (nuevo >= 0 && nuevo < etapasDelCamino.length) {
@@ -423,7 +471,6 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> _abrirMapaExterno() async {
     final etapa = etapasDelCamino[indiceEtapaActual];
-    // URL Corregida para iPhone
     final String url =
         "https://www.google.com/maps/search/?api=1&query=${etapa['lat']},${etapa['lng']}";
     final Uri uri = Uri.parse(url);
@@ -433,6 +480,7 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
+// COMPONENTES AUXILIARES
 class _OpBtn extends StatelessWidget {
   final IconData icon;
   final String label;
