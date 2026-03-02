@@ -1,15 +1,15 @@
 import 'package:google_generative_ai/google_generative_ai.dart';
 
 class GeminiService {
-  // 🔑 PEGA AQUÍ LA CLAVE DEL PROYECTO NUEVO
+  // 🔑 USA LA CLAVE DEL PROYECTO NUEVO QUE ACABAS DE CREAR
   final String _apiKey = "AIzaSyBRCQd5rQ5nD6k-PKo_sxEAcm45uBxkZdM";
 
   late GenerativeModel _model;
 
   GeminiService() {
-    // ACTUALIZACIÓN MARZO 2026: El modelo estable es gemini-3-flash
+    // AJUSTE 2026: Usamos gemini-2.0-flash (el motor más fiable actualmente)
     _model = GenerativeModel(
-      model: 'gemini-3-flash',
+      model: 'gemini-2.0-flash',
       apiKey: _apiKey,
     );
   }
@@ -22,16 +22,11 @@ class GeminiService {
       if (response.text != null) {
         return response.text!;
       } else {
-        return "El Hospitalero IA está descansando un momento...";
+        return "El Hospitalero IA está en silencio... prueba de nuevo.";
       }
     } catch (e) {
-      // 🕵️ Diagnóstico directo al móvil
-      String errorFull = e.toString();
-      if (errorFull.contains('404'))
-        return "Error: Modelo gemini-3-flash no encontrado.";
-      if (errorFull.contains('403'))
-        return "Error: Google ha bloqueado la clave (Permiso denegado).";
-      return "Error de conexión: ${errorFull.split(':').last}";
+      // Este mensaje te dirá exactamente qué pasa en la pantalla del móvil
+      return "Error: ${e.toString().contains('403') ? 'Google bloquea esta Key' : 'Fallo de modelo'}";
     }
   }
 }
