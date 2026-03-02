@@ -4,7 +4,7 @@ publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: '>=3.2.0 <4.0.0'
+  sdk: '>=3.0.0 <4.0.0'
 
 dependencies:
   flutter:
@@ -29,14 +29,18 @@ dependencies:
 
   # VOZ Y SONIDO
   flutter_tts: ^4.2.2  
-  speech_to_text: ^6.6.2 # <--- AÑADIDO: Dictado por voz
+  speech_to_text: ^6.6.2
 
   # MULTIMEDIA Y CÁMARA
-  image_picker: ^1.1.2 # <--- AÑADIDO: Captura de fotos
+  image_picker: ^1.1.2
 
   # NAVEGACIÓN Y GPS
   url_launcher: ^6.3.1
   geolocator: ^14.0.2
+
+  # GRÁFICOS Y FORMATOS
+  fl_chart: ^0.70.0
+  intl: ^0.20.2
 
 dev_dependencies:
   flutter_test:
@@ -45,7 +49,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-
   assets:
     - assets/images/
     - assets/data/camino_del_norte_completo.json
