@@ -86,7 +86,7 @@ class _HomePageState extends State<HomePage> {
     if (!mounted) return;
     setState(() {
       isLoadingAI = true;
-      aiSummary = "Localizando tu posición...";
+      aiSummary = "Localizando posición...";
     });
     try {
       Position position = await Geolocator.getCurrentPosition(
@@ -108,7 +108,7 @@ class _HomePageState extends State<HomePage> {
       await _consultarHospitaleroIA();
     } catch (e) {
       setState(() {
-        aiSummary = "Error de GPS. Actívalo en Safari.";
+        aiSummary = "Error GPS. Actívalo en Safari.";
         isLoadingAI = false;
       });
     }
@@ -138,7 +138,7 @@ class _HomePageState extends State<HomePage> {
       });
     } catch (e) {
       setState(() {
-        aiSummary = "Error de conexión con el Hospitalero IA.";
+        aiSummary = "Error: No hay respuesta del servidor.";
         isLoadingAI = false;
       });
     }
@@ -217,7 +217,6 @@ class _HomePageState extends State<HomePage> {
                             border:
                                 Border.all(color: Colors.white, width: 2)))),
             ])),
-        const SizedBox(width: 10),
         IconButton(
             icon: const Icon(Icons.power_settings_new,
                 color: Colors.redAccent, size: 28),
@@ -296,7 +295,6 @@ class _HomePageState extends State<HomePage> {
                 icon: const Icon(Icons.arrow_forward_ios, color: Colors.white),
                 onPressed: () => _navegar(1)),
           ]),
-          const SizedBox(height: 10),
           Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
             _Stat(Icons.straighten, "${etapa["distancia"]} km"),
             _Stat(Icons.terrain, etapa["desnivel"]),
@@ -345,7 +343,6 @@ class _HomePageState extends State<HomePage> {
         ]));
   }
 
-  // BOTONERA COMPLETA RECUPERADA
   Widget _buildBotoneraGrid(Color color, Color yellow) {
     return GridView.count(
         shrinkWrap: true,
@@ -392,7 +389,7 @@ class _HomePageState extends State<HomePage> {
                   title: Text("Somport: Despejado.")),
               ListTile(
                   leading: Icon(Icons.hotel, color: Colors.blue),
-                  title: Text("Albergues Jaca: Abiertos.")),
+                  title: Text("Albergues: Abiertos.")),
             ])));
   }
 
@@ -406,9 +403,8 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> _abrirMapaExterno() async {
     final e = etapasDelCamino[indiceEtapaActual];
-    final String url =
-        "https://www.google.com/maps/search/?api=1&query=${e['lat']},${e['lng']}";
-    final Uri uri = Uri.parse(url);
+    final Uri uri = Uri.parse(
+        "https://www.google.com/maps/search/?api=1&query=${e['lat']},${e['lng']}");
     if (await canLaunchUrl(uri))
       await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
