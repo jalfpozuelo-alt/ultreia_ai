@@ -6,8 +6,9 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:geolocator/geolocator.dart';
 import 'dart:math' show cos, sqrt, asin;
+import 'dart:async';
 
-// Importación de datos y servicios
+// Importación de tus datos y servicios
 import 'package:ultreia_ai/core/data/caminos_completos.dart';
 import 'package:ultreia_ai/core/services/gemini_service.dart';
 
@@ -21,6 +22,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final GeminiService _gemini = GeminiService();
   final FlutterTts _tts = FlutterTts();
+  StreamSubscription? _userSubscription;
 
   // DATOS DEL USUARIO
   String nombreUsuario = "Peregrino";
@@ -39,82 +41,59 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
-    _obtenerDatosUsuario();
+    _escucharDatosUsuario(); // Escucha constante a Firebase
   }
 
-  // 1. CARGA Y REFRESCO DE DATOS DESDE FIRESTORE
-  Future<void> _obtenerDatosUsuario() async {
+  @override
+  void dispose() {
+    _userSubscription?.cancel(); // Limpieza al cerrar
+    super.dispose();
+  }
+
+  // 1. ESCUCHA EN TIEMPO REAL (Evita campos en blanco)
+  void _escucharDatosUsuario() {
     final user = FirebaseAuth.instance.currentUser;
     if (user != null) {
-      try {
-        final doc = await FirebaseFirestore.instance
-            .collection('users')
-            .doc(user.uid)
-            .get();
-        if (doc.exists) {
+      _userSubscription = FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .snapshots()
+          .listen((doc) {
+        if (doc.exists && mounted) {
           setState(() {
             nombreUsuario = doc.data()?['nombre'] ?? "Peregrino";
             caminoUsuario = doc.data()?['camino'] ?? "Camino Aragonés";
             _asignarEtapasSegunCamino();
           });
-        } else {
-          _asignarEtapasSegunCamino();
         }
-      } catch (e) {
-        debugPrint("Error al obtener datos: $e");
-        _asignarEtapasSegunCamino();
-      }
+      });
     }
   }
 
   void _asignarEtapasSegunCamino() {
-    setState(() {
-      if (caminoUsuario.contains("Norte")) {
-        etapasDelCamino = CaminosData.norte;
-      } else if (caminoUsuario.contains("Francés")) {
-        etapasDelCamino = CaminosData.frances;
-      } else if (caminoUsuario.contains("Aragonés")) {
-        etapasDelCamino = CaminosData.aragones;
-      } else if (caminoUsuario.contains("Portugués")) {
-        etapasDelCamino = CaminosData.portugues;
-      } else if (caminoUsuario.contains("Primitivo")) {
-        etapasDelCamino = CaminosData.primitivo;
-      } else {
-        etapasDelCamino = CaminosData.aragones;
-      }
-    });
+    if (caminoUsuario.contains("Norte")) {
+      etapasDelCamino = CaminosData.norte;
+    } else if (caminoUsuario.contains("Francés")) {
+      etapasDelCamino = CaminosData.frances;
+    } else if (caminoUsuario.contains("Aragonés")) {
+      etapasDelCamino = CaminosData.aragones;
+    } else if (caminoUsuario.contains("Portugués")) {
+      etapasDelCamino = CaminosData.portugues;
+    } else if (caminoUsuario.contains("Primitivo")) {
+      etapasDelCamino = CaminosData.primitivo;
+    } else {
+      etapasDelCamino = CaminosData.aragones;
+    }
   }
 
-  // 2. GEOLOCALIZACIÓN Y REFRESCO
+  // 2. GEOLOCALIZACIÓN
   Future<void> _ubicarPeregrino() async {
     setState(() {
       isLoadingAI = true;
-      aiSummary = "Localizando tu posición real en el Camino...";
+      aiSummary = "Localizando tu posición real...";
     });
 
     try {
-      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-      if (!serviceEnabled) {
-        setState(() {
-          aiSummary =
-              "GPS desactivado. Por favor, actívalo en los ajustes de tu iPhone.";
-          isLoadingAI = false;
-        });
-        return;
-      }
-
-      LocationPermission permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-        if (permission == LocationPermission.denied) {
-          setState(() {
-            aiSummary = "Permiso de ubicación denegado. Ana no puede ubicarte.";
-            isLoadingAI = false;
-          });
-          return;
-        }
-      }
-
       Position position = await Geolocator.getCurrentPosition(
           desiredAccuracy: LocationAccuracy.high);
 
@@ -134,15 +113,13 @@ class _HomePageState extends State<HomePage> {
 
       setState(() {
         indiceEtapaActual = indexMasCercano;
-        tieneNotificaciones = true;
+        isLoadingAI = false;
       });
 
-      // Consultamos a la IA automáticamente tras ubicar
-      await _consultarHospitaleroIA();
+      _consultarHospitaleroIA();
     } catch (e) {
       setState(() {
-        aiSummary =
-            "Error al obtener ubicación. Asegúrate de dar permiso a Safari.";
+        aiSummary = "Error de GPS. Revisa los permisos de Safari.";
         isLoadingAI = false;
       });
     }
@@ -158,26 +135,14 @@ class _HomePageState extends State<HomePage> {
     return 12742 * asin(sqrt(a));
   }
 
-  // 3. MAPAS Y IA
-  Future<void> _abrirMapaExterno() async {
-    if (etapasDelCamino.isEmpty) return;
-    final etapa = etapasDelCamino[indiceEtapaActual];
-    // URL de Google Maps estándar y segura
-    final String url =
-        "https://www.google.com/maps/search/?api=1&query=${etapa['lat']},${etapa['lng']}";
-    final Uri uri = Uri.parse(url);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
-  }
-
+  // 3. IA Y MAPAS
   Future<void> _consultarHospitaleroIA() async {
     if (etapasDelCamino.isEmpty) return;
     setState(() => isLoadingAI = true);
     final etapa = etapasDelCamino[indiceEtapaActual];
     try {
       final prompt =
-          "Eres el Hospitalero de $nombreUsuario. Estás en la etapa: ${etapa["nombre"]}. Distancia total: ${etapa["distancia"]} km. Haz un resumen solemne, místico y muy útil de 80 palabras sobre esta ubicación. No menciones coordenadas técnicas.";
+          "Eres el Hospitalero de $nombreUsuario. Estás en la etapa: ${etapa["nombre"]}. Distancia: ${etapa["distancia"]} km. Haz un resumen útil y místico de 80 palabras.";
       final res = await _gemini.enviarMensaje(prompt);
       setState(() {
         aiSummary = res;
@@ -185,10 +150,19 @@ class _HomePageState extends State<HomePage> {
       });
     } catch (e) {
       setState(() {
-        aiSummary =
-            "¡Buen camino! Parece que la niebla bloquea la conexión con Ana. Revisa tus llaves API.";
+        aiSummary = "¡Buen camino! Hay niebla en la IA (Error de conexión).";
         isLoadingAI = false;
       });
+    }
+  }
+
+  Future<void> _abrirMapaExterno() async {
+    final etapa = etapasDelCamino[indiceEtapaActual];
+    final String url =
+        "https://www.google.com/maps/search/?api=1&query=${etapa['lat']},${etapa['lng']}";
+    final Uri uri = Uri.parse(url);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
     }
   }
 
@@ -200,7 +174,7 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  // 4. INTERFAZ DE USUARIO (BUILD)
+  // 4. INTERFAZ (UI)
   @override
   Widget build(BuildContext context) {
     const Color primaryColor = Color(0xFF0D3B66);
@@ -220,8 +194,6 @@ class _HomePageState extends State<HomePage> {
                   const SizedBox(height: 10),
                   _buildToggleCamino(primaryColor),
                   const SizedBox(height: 20),
-
-                  // CONTENEDOR PRINCIPAL CON PROTECCIÓN
                   if (!estoyEnElCamino)
                     _buildMensajeInactivo()
                   else if (etapasDelCamino.isNotEmpty) ...[
@@ -230,12 +202,7 @@ class _HomePageState extends State<HomePage> {
                     const SizedBox(height: 12),
                     _buildLargeAIBox(primaryColor),
                   ] else
-                    const Center(
-                        child: Padding(
-                      padding: EdgeInsets.all(20.0),
-                      child: CircularProgressIndicator(color: primaryColor),
-                    )),
-
+                    const Center(child: CircularProgressIndicator()),
                   const SizedBox(height: 20),
                   _buildBotoneraGrid(primaryColor, yellowCamino),
                   const SizedBox(height: 25),
@@ -276,18 +243,12 @@ class _HomePageState extends State<HomePage> {
               ],
             ),
           ),
-          if (estoyEnElCamino)
-            IconButton(
-              icon: Icon(Icons.notifications_active_outlined,
-                  color: tieneNotificaciones ? Colors.orange : Colors.grey),
-              onPressed: _abrirAvisos,
-            ),
           IconButton(
             icon: const Icon(Icons.power_settings_new,
                 color: Colors.redAccent, size: 28),
             onPressed: () async {
               await FirebaseAuth.instance.signOut();
-              if (mounted) context.go('/login');
+              context.go('/login');
             },
           ),
         ],
@@ -314,24 +275,9 @@ class _HomePageState extends State<HomePage> {
           Switch(
             value: estoyEnElCamino,
             activeColor: Colors.green,
-            onChanged: (val) async {
-              setState(() {
-                estoyEnElCamino = val;
-                if (val) isLoadingAI = true;
-              });
-
-              // Refrescamos datos de Firestore siempre
-              await _obtenerDatosUsuario();
-
-              if (val) {
-                await _ubicarPeregrino();
-              } else {
-                setState(() {
-                  isLoadingAI = false;
-                  aiSummary = "Ubicación pausada. ¡Buen descanso, peregrino!";
-                  tieneNotificaciones = false;
-                });
-              }
+            onChanged: (val) {
+              setState(() => estoyEnElCamino = val);
+              if (val) _ubicarPeregrino();
             },
           ),
         ],
@@ -348,11 +294,9 @@ class _HomePageState extends State<HomePage> {
         children: [
           Icon(Icons.map_outlined, size: 60, color: Colors.grey),
           SizedBox(height: 15),
-          Text("¡Buen camino, peregrino!",
+          Text("¡Buen camino!",
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-          SizedBox(height: 10),
-          Text(
-              "Activa el interruptor para que Ana te ubique en tu etapa actual.",
+          Text("Activa el interruptor para ubicarte.",
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.grey)),
         ],
@@ -372,19 +316,17 @@ class _HomePageState extends State<HomePage> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               IconButton(
-                  icon: const Icon(Icons.arrow_back_ios_new,
-                      color: Colors.white, size: 18),
+                  icon:
+                      const Icon(Icons.arrow_back_ios_new, color: Colors.white),
                   onPressed: () => _navegar(-1)),
               Expanded(
                   child: Text(etapa["nombre"],
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16))),
+                          color: Colors.white, fontWeight: FontWeight.bold))),
               IconButton(
-                  icon: const Icon(Icons.arrow_forward_ios,
-                      color: Colors.white, size: 18),
+                  icon:
+                      const Icon(Icons.arrow_forward_ios, color: Colors.white),
                   onPressed: () => _navegar(1)),
             ],
           ),
@@ -399,9 +341,7 @@ class _HomePageState extends State<HomePage> {
             style: ElevatedButton.styleFrom(
                 backgroundColor: yellow,
                 foregroundColor: Colors.black,
-                minimumSize: const Size(double.infinity, 48),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(15))),
+                minimumSize: const Size(double.infinity, 45)),
             onPressed: _abrirMapaExterno,
             icon: const Icon(Icons.map_outlined),
             label: const Text("VER EN MAPA",
@@ -414,41 +354,33 @@ class _HomePageState extends State<HomePage> {
 
   Widget _buildLargeAIBox(Color color) {
     return Container(
-      height: 240,
+      height: 220,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: color.withOpacity(0.1)),
-          boxShadow: [
-            BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 10,
-                offset: const Offset(0, 4))
-          ]),
+          border: Border.all(color: color.withOpacity(0.1))),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            const Text("INFORME DE ANA (IA)",
+            const Text("INFORME ANA (IA)",
                 style: TextStyle(
                     fontWeight: FontWeight.w900,
-                    fontSize: 11,
+                    fontSize: 10,
                     color: Colors.grey)),
             IconButton(
                 onPressed: () => _tts.speak(aiSummary),
-                icon: Icon(Icons.volume_up, color: color, size: 22)),
+                icon: Icon(Icons.volume_up, color: color, size: 20)),
           ]),
           const Divider(),
           Expanded(
               child: SingleChildScrollView(
                   child: isLoadingAI
-                      ? const Center(child: LinearProgressIndicator())
+                      ? const Center(child: CircularProgressIndicator())
                       : Text(aiSummary,
-                          style: const TextStyle(
-                              fontSize: 14,
-                              height: 1.5,
-                              fontStyle: FontStyle.italic)))),
+                          style:
+                              const TextStyle(fontStyle: FontStyle.italic)))),
         ],
       ),
     );
@@ -461,7 +393,7 @@ class _HomePageState extends State<HomePage> {
       crossAxisCount: 2,
       crossAxisSpacing: 10,
       mainAxisSpacing: 10,
-      childAspectRatio: 2.2,
+      childAspectRatio: 2.1,
       children: [
         _OpBtn(Icons.campaign, "TABLÓN", color, yellow, '/tablon'),
         _OpBtn(Icons.wallet, "GASTOS", color, yellow, '/gastos'),
@@ -474,56 +406,17 @@ class _HomePageState extends State<HomePage> {
   Widget _buildCredencialArrow(Color yellow) {
     return InkWell(
       onTap: () => context.push('/credencial'),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8.0),
-        child: Row(children: [
-          Icon(Icons.double_arrow, color: yellow, size: 28),
-          const SizedBox(width: 8),
-          Text("CREDENCIAL",
-              style: TextStyle(
-                  color: yellow,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 16,
-                  letterSpacing: 1.5)),
-        ]),
-      ),
-    );
-  }
-
-  void _abrirAvisos() {
-    setState(() => tieneNotificaciones = false);
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: const Color(0xFFFDFCF0),
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (context) => Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text("AVISOS DE JACA Y ENTORNO",
-                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
-            const Divider(height: 30),
-            const ListTile(
-                leading:
-                    Icon(Icons.warning_amber_rounded, color: Colors.orange),
-                title: Text("Atención: Tramo embarrado cerca de Castiello.")),
-            const ListTile(
-                leading: Icon(Icons.wb_sunny_outlined, color: Colors.red),
-                title: Text("Previsión: Altas temperaturas para mañana.")),
-            const SizedBox(height: 20),
-            ElevatedButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text("CERRAR"))
-          ],
-        ),
-      ),
+      child: Row(children: [
+        Icon(Icons.double_arrow, color: yellow, size: 30),
+        const SizedBox(width: 8),
+        Text("CREDENCIAL",
+            style: TextStyle(
+                color: yellow, fontWeight: FontWeight.w900, fontSize: 16)),
+      ]),
     );
   }
 }
 
-// COMPONENTES AUXILIARES
 class _OpBtn extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -560,10 +453,9 @@ class _Stat extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(children: [
       Icon(icon, color: const Color(0xFFFFCC00), size: 20),
-      const SizedBox(height: 4),
       Text(val,
           style: const TextStyle(
-              color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold))
+              color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold))
     ]);
   }
 }
