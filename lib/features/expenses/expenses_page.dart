@@ -15,7 +15,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
   final TextEditingController _amountController = TextEditingController();
   final TextEditingController _budgetController = TextEditingController();
   String _selectedConcept = 'Comida';
-  double _dailyBudget = 40.0; // Valor por defecto
+  double _dailyBudget = 40.0;
 
   final List<String> _concepts = [
     'Desayuno',
@@ -25,7 +25,6 @@ class _ExpensesPageState extends State<ExpensesPage> {
     'Otros'
   ];
 
-  // Paleta de colores profesional
   final Map<String, Color> _conceptColors = {
     'Desayuno': const Color(0xFFFFD166),
     'Comida': const Color(0xFF06D6A0),
@@ -41,7 +40,6 @@ class _ExpensesPageState extends State<ExpensesPage> {
     _loadBudget();
   }
 
-  // Cargar presupuesto desde Firestore
   Future<void> _loadBudget() async {
     final user = FirebaseAuth.instance.currentUser;
     final doc = await FirebaseFirestore.instance
@@ -55,7 +53,44 @@ class _ExpensesPageState extends State<ExpensesPage> {
     }
   }
 
-  // Cambiar presupuesto diario
+  // 1. REINICIAR TODO (BORRADO CON CONFIRMACIÓN)
+  void _resetTripData() async {
+    bool? confirm = await showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("¿Reiniciar Camino?"),
+        content: const Text(
+            "Esta acción borrará todos tus gastos acumulados y pondrá el saco a cero. ¿Estás seguro?"),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text("CANCELAR")),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text("SÍ, REINICIAR"),
+          )
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      final uid = FirebaseAuth.instance.currentUser!.uid;
+      final batch = FirebaseFirestore.instance.batch();
+      final docs = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(uid)
+          .collection('gastos')
+          .get();
+      for (var doc in docs.docs) {
+        batch.delete(doc.reference);
+      }
+      await batch.commit();
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Datos borrados. ¡Buen nuevo camino!")));
+    }
+  }
+
   void _editBudget() {
     _budgetController.text = _dailyBudget.toString();
     showDialog(
@@ -65,13 +100,13 @@ class _ExpensesPageState extends State<ExpensesPage> {
         content: TextField(
           controller: _budgetController,
           keyboardType: TextInputType.number,
-          decoration:
-              const InputDecoration(suffixText: "€", hintText: "Ej: 45.00"),
+          decoration: const InputDecoration(suffixText: "€"),
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text("CANCELAR")),
+              onPressed: () => _resetTripData(),
+              child: const Text("REINICIAR TODO",
+                  style: TextStyle(color: Colors.red))),
           ElevatedButton(
             onPressed: () async {
               double val =
@@ -83,14 +118,13 @@ class _ExpensesPageState extends State<ExpensesPage> {
               setState(() => _dailyBudget = val);
               Navigator.pop(context);
             },
-            child: const Text("ACTUALIZAR"),
+            child: const Text("GUARDAR"),
           )
         ],
       ),
     );
   }
 
-  // Formulario para añadir/editar gasto
   void _openExpenseForm({String? id, double? amount, String? concept}) {
     if (id != null) {
       _amountController.text = amount.toString();
@@ -117,45 +151,37 @@ class _ExpensesPageState extends State<ExpensesPage> {
             Text(id == null ? "NUEVO GASTO" : "MODIFICAR GASTO",
                 style:
                     const TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
-            const SizedBox(height: 20),
             DropdownButtonFormField<String>(
               value: _selectedConcept,
-              decoration: const InputDecoration(labelText: "Concepto"),
               items: _concepts
                   .map((c) => DropdownMenuItem(value: c, child: Text(c)))
                   .toList(),
               onChanged: (val) => _selectedConcept = val!,
             ),
             TextField(
-              controller: _amountController,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(
-                  labelText: "Importe (€)", hintText: "0.00"),
-            ),
+                controller: _amountController,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                decoration: const InputDecoration(labelText: "Importe (€)")),
             const SizedBox(height: 30),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 if (id != null)
-                  TextButton.icon(
-                    onPressed: () async {
-                      await FirebaseFirestore.instance
-                          .collection('users')
-                          .doc(FirebaseAuth.instance.currentUser!.uid)
-                          .collection('gastos')
-                          .doc(id)
-                          .delete();
-                      Navigator.pop(context);
-                    },
-                    icon: const Icon(Icons.delete_forever, color: Colors.red),
-                    label: const Text("ANULAR",
-                        style: TextStyle(color: Colors.red)),
-                  ),
+                  IconButton(
+                      icon: const Icon(Icons.delete_forever, color: Colors.red),
+                      onPressed: () async {
+                        await FirebaseFirestore.instance
+                            .collection('users')
+                            .doc(FirebaseAuth.instance.currentUser!.uid)
+                            .collection('gastos')
+                            .doc(id)
+                            .delete();
+                        Navigator.pop(context);
+                      }),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0D3B66),
-                      padding: const EdgeInsets.symmetric(horizontal: 40)),
+                      backgroundColor: const Color(0xFF0D3B66)),
                   onPressed: () async {
                     final uid = FirebaseAuth.instance.currentUser!.uid;
                     final monto =
@@ -168,7 +194,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
                           .add({
                         'monto': monto,
                         'concepto': _selectedConcept,
-                        'fecha': Timestamp.now(),
+                        'fecha': Timestamp.now()
                       });
                     } else {
                       await FirebaseFirestore.instance
@@ -176,10 +202,8 @@ class _ExpensesPageState extends State<ExpensesPage> {
                           .doc(uid)
                           .collection('gastos')
                           .doc(id)
-                          .update({
-                        'monto': monto,
-                        'concepto': _selectedConcept,
-                      });
+                          .update(
+                              {'monto': monto, 'concepto': _selectedConcept});
                     }
                     Navigator.pop(context);
                   },
@@ -198,18 +222,16 @@ class _ExpensesPageState extends State<ExpensesPage> {
   @override
   Widget build(BuildContext context) {
     const Color primaryColor = Color(0xFF0D3B66);
-    final user = FirebaseAuth.instance.currentUser;
 
     return Scaffold(
       backgroundColor: const Color(0xFFFDFCF0),
       appBar: AppBar(
-        title: const Text("CONTROL DE GASTOS",
+        title: const Text("GESTIÓN PROFESIONAL",
             style: TextStyle(
                 fontWeight: FontWeight.w900,
                 color: Colors.white,
                 fontSize: 16)),
         backgroundColor: primaryColor,
-        elevation: 0,
         actions: [
           IconButton(
               icon: const Icon(Icons.tune, color: Colors.white),
@@ -219,7 +241,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
       body: StreamBuilder<QuerySnapshot>(
         stream: FirebaseFirestore.instance
             .collection('users')
-            .doc(user!.uid)
+            .doc(FirebaseAuth.instance.currentUser!.uid)
             .collection('gastos')
             .orderBy('fecha', descending: true)
             .snapshots(),
@@ -227,12 +249,13 @@ class _ExpensesPageState extends State<ExpensesPage> {
           if (!snapshot.hasData)
             return const Center(child: CircularProgressIndicator());
 
-          // Cálculos
           double totalAcumulado = 0;
           double totalHoy = 0;
           Map<String, double> dataAcumulada = {};
           Map<String, double> dataHoy = {};
           String hoyStr = DateFormat('dd/MM/yyyy').format(DateTime.now());
+
+          Set<String> diasUnicos = {};
 
           for (var doc in snapshot.data!.docs) {
             double m = (doc['monto'] as num).toDouble();
@@ -241,6 +264,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
             String fechaStr = DateFormat('dd/MM/yyyy').format(fecha);
 
             totalAcumulado += m;
+            diasUnicos.add(fechaStr);
             dataAcumulada[c] = (dataAcumulada[c] ?? 0) + m;
 
             if (fechaStr == hoyStr) {
@@ -249,31 +273,23 @@ class _ExpensesPageState extends State<ExpensesPage> {
             }
           }
 
-          // Cálculo del Saco (Hucha)
-          // Asumimos que el "saco" es el ahorro acumulado (Presupuesto x Días - Gasto Total)
-          // Para simplificar al peregrino, lo calculamos sobre los días que hay registros
-          int diasConGastos = snapshot.data!.docs
-              .map((d) => DateFormat('dd/MM/yyyy')
-                  .format((d['fecha'] as Timestamp).toDate()))
-              .toSet()
-              .length;
-          double ahorroTotal = (diasConGastos * _dailyBudget) - totalAcumulado;
+          // CÁLCULO DEL SACO (Desviación Acumulada)
+          double presupuestoTotalHastaHoy = diasUnicos.length * _dailyBudget;
+          double balanceSaco = presupuestoTotalHastaHoy - totalAcumulado;
 
           return Column(
             children: [
-              _buildSacoCard(ahorroTotal),
+              _buildSacoCard(balanceSaco),
               _buildChartsRow(dataHoy, dataAcumulada, totalHoy),
+              _buildLegend(),
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 child: Row(children: [
-                  Icon(Icons.history, size: 16, color: Colors.grey),
-                  SizedBox(width: 5),
-                  Text("MOVIMIENTOS RECIENTES",
+                  Text("MOVIMIENTOS",
                       style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
-                          color: Colors.grey,
-                          letterSpacing: 1.2)),
+                          color: Colors.grey))
                 ]),
               ),
               Expanded(
@@ -294,7 +310,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: primaryColor,
         onPressed: () => _openExpenseForm(),
-        label: const Text("AÑADIR GASTO",
+        label: const Text("GASTO",
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         icon: const Icon(Icons.add, color: Colors.white),
       ),
@@ -302,18 +318,20 @@ class _ExpensesPageState extends State<ExpensesPage> {
   }
 
   Widget _buildSacoCard(double balance) {
-    bool esPositivo = balance >= 0;
+    bool ahorro = balance >= 0;
     return Container(
       margin: const EdgeInsets.all(20),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+            color: ahorro
+                ? Colors.green.withOpacity(0.3)
+                : Colors.red.withOpacity(0.3),
+            width: 2),
         boxShadow: [
-          BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 15,
-              offset: const Offset(0, 5))
+          BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 15)
         ],
       ),
       child: Row(
@@ -322,22 +340,27 @@ class _ExpensesPageState extends State<ExpensesPage> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text("ESTADO DEL SACO",
+              const Text("MI SACO (AHORRO)",
                   style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
                       color: Colors.grey)),
-              const SizedBox(height: 5),
               Text("${balance.toStringAsFixed(2)} €",
                   style: TextStyle(
-                      fontSize: 28,
+                      fontSize: 32,
                       fontWeight: FontWeight.w900,
-                      color: esPositivo ? Colors.green : Colors.red)),
+                      color: ahorro ? Colors.green : Colors.red)),
+              Text(ahorro ? "¡Vas muy bien!" : "Cuidado con el gasto",
+                  style: TextStyle(
+                      fontSize: 10,
+                      color: ahorro ? Colors.green : Colors.red,
+                      fontStyle: FontStyle.italic)),
             ],
           ),
-          Icon(esPositivo ? Icons.shopping_bag : Icons.shopping_bag_outlined,
-              size: 50,
-              color: esPositivo
+          // ICONO DINÁMICO SEGÚN ESTADO
+          Icon(ahorro ? Icons.monetization_on : Icons.money_off,
+              size: 55,
+              color: ahorro
                   ? Colors.green.withOpacity(0.2)
                   : Colors.red.withOpacity(0.2)),
         ],
@@ -345,104 +368,107 @@ class _ExpensesPageState extends State<ExpensesPage> {
     );
   }
 
+  Widget _buildLegend() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
+      child: Wrap(
+        spacing: 15,
+        children: _conceptColors.entries
+            .where((e) => e.key != 'Disponible')
+            .map((e) => Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                            color: e.value, shape: BoxShape.circle)),
+                    const SizedBox(width: 5),
+                    Text(e.key,
+                        style: const TextStyle(
+                            fontSize: 9,
+                            color: Colors.grey,
+                            fontWeight: FontWeight.bold)),
+                  ],
+                ))
+            .toList(),
+      ),
+    );
+  }
+
   Widget _buildChartsRow(
-      Map<String, double> hoy, Map<String, double> acumulado, double totalHoy) {
+      Map<String, double> hoy, Map<String, double> total, double totalHoy) {
     return Container(
-      height: 180,
+      height: 160,
       padding: const EdgeInsets.symmetric(horizontal: 10),
       child: Row(
         children: [
-          Expanded(child: _buildPieTile("GASTO HOY", hoy, true, totalHoy)),
-          Expanded(child: _buildPieTile("TOTAL VIAJE", acumulado, false, 0)),
+          Expanded(child: _buildPieTile("HOY", hoy, true, totalHoy)),
+          Expanded(child: _buildPieTile("TOTAL", total, false, 0)),
         ],
       ),
     );
   }
 
   Widget _buildPieTile(
-      String title, Map<String, double> data, bool isDaily, double spentHoy) {
-    return Card(
-      elevation: 0,
-      color: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-      child: Column(
-        children: [
-          const SizedBox(height: 10),
-          Text(title,
-              style: const TextStyle(
-                  fontSize: 9,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.grey)),
-          Expanded(
-            child: PieChart(
-              PieChartData(
-                sectionsSpace: 2,
-                centerSpaceRadius: 20,
-                sections: _generateSections(data, isDaily, spentHoy),
-              ),
+      String title, Map<String, double> data, bool isDaily, double spent) {
+    return Column(
+      children: [
+        Text(title,
+            style: const TextStyle(
+                fontSize: 9, fontWeight: FontWeight.bold, color: Colors.grey)),
+        Expanded(
+          child: PieChart(
+            PieChartData(
+              sectionsSpace: 2,
+              centerSpaceRadius: 20,
+              sections: _generateSections(data, isDaily, spent),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
   List<PieChartSectionData> _generateSections(
       Map<String, double> data, bool isDaily, double spent) {
     List<PieChartSectionData> sections = [];
-
     data.forEach((key, value) {
       if (value > 0) {
         sections.add(PieChartSectionData(
-          color: _conceptColors[key],
-          value: value,
-          title: '',
-          radius: 15,
-        ));
+            color: _conceptColors[key], value: value, title: '', radius: 18));
       }
     });
-
     if (isDaily) {
       double resta = _dailyBudget - spent;
-      if (resta > 0) {
+      if (resta > 0)
         sections.add(PieChartSectionData(
-          color: _conceptColors['Disponible'],
-          value: resta,
-          title: '',
-          radius: 10,
-        ));
-      }
+            color: _conceptColors['Disponible'],
+            value: resta,
+            title: '',
+            radius: 12));
     }
-
-    if (sections.isEmpty) {
+    if (sections.isEmpty)
       sections.add(PieChartSectionData(
           color: Colors.grey[200]!, value: 1, title: '', radius: 10));
-    }
-
     return sections;
   }
 
   Widget _buildTransactionItem(
       String id, String concepto, double monto, DateTime fecha) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
           color: Colors.white, borderRadius: BorderRadius.circular(15)),
       child: ListTile(
         onTap: () => _openExpenseForm(id: id, amount: monto, concept: concepto),
-        leading: Container(
-          width: 4,
-          height: 30,
-          decoration: BoxDecoration(
-              color: _conceptColors[concepto],
-              borderRadius: BorderRadius.circular(10)),
-        ),
+        leading: Icon(Icons.circle, color: _conceptColors[concepto], size: 12),
         title: Text(concepto,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
         subtitle: Text(DateFormat('dd/MM/yyyy · HH:mm').format(fecha),
-            style: const TextStyle(fontSize: 10, color: Colors.grey)),
+            style: const TextStyle(fontSize: 10)),
         trailing: Text("-${monto.toStringAsFixed(2)} €",
-            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
+            style: const TextStyle(fontWeight: FontWeight.w900)),
       ),
     );
   }
