@@ -139,13 +139,18 @@ class _HomePageState extends State<HomePage> {
     final etapa = etapasDelCamino[indiceEtapaActual];
     try {
       final prompt =
-          "Eres el Hospitalero de $nombreUsuario en el Camino Aragonés. Estás en la etapa: ${etapa["nombre"]}. Distancia: ${etapa["distancia"]} km. Haz un resumen útil y místico de 80 palabras.";
+          "Actúa como Ana, la Hospitalera del Camino. Saluda a $nombreUsuario. Estás en la etapa de ${etapa["nombre"]}. Distancia: ${etapa["distancia"]} km. Haz un resumen místico de 60 palabras.";
+
       final res = await _gemini.enviarMensaje(prompt);
+
+      if (!mounted) return;
+
       setState(() {
         aiSummary = res;
         isLoadingAI = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         aiSummary = "¡Buen camino! Hay niebla en la IA (Error de conexión).";
         isLoadingAI = false;
