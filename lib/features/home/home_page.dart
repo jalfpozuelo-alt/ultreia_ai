@@ -24,7 +24,7 @@ class _HomePageState extends State<HomePage> {
 
   // DATOS DEL USUARIO (Firestore)
   String nombreUsuario = "Peregrino";
-  String caminoUsuario = "Camino del Norte";
+  String caminoUsuario = "Camino Aragonés"; // Por defecto para tu viaje
 
   // ESTADO DE LA RUTA Y AVISOS
   bool estoyEnElCamino = false;
@@ -53,7 +53,7 @@ class _HomePageState extends State<HomePage> {
       if (doc.exists) {
         setState(() {
           nombreUsuario = doc.data()?['nombre'] ?? "Peregrino";
-          caminoUsuario = doc.data()?['camino'] ?? "Camino del Norte";
+          caminoUsuario = doc.data()?['camino'] ?? "Camino Aragonés";
           _asignarEtapasSegunCamino();
         });
       }
@@ -76,17 +76,35 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  // 2. GEOLOCALIZACIÓN
+  // 2. GEOLOCALIZACIÓN REFORZADA
   Future<void> _ubicarPeregrino() async {
-    setState(() => isLoadingAI = true);
-    try {
-      LocationPermission permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) return;
+    setState(() {
+      isLoadingAI = true;
+      aiSummary = "Localizando tu posición en el Camino...";
+    });
 
-      Position position = await Geolocator.getCurrentPosition();
+    try {
+      // Verificar si el GPS está encendido
+      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        setState(() => aiSummary = "Por favor, activa el GPS de tu iPhone.");
+        return;
+      }
+
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied) return;
+      }
+
+      // Obtener posición con alta precisión para el Camino
+      Position position = await Geolocator.getCurrentPosition(
+          desiredAccuracy: LocationAccuracy.high);
 
       double minDato = double.infinity;
       int indexMasCercano = 0;
+
+      if (etapasDelCamino.isEmpty) _asignarEtapasSegunCamino();
 
       for (int i = 0; i < etapasDelCamino.length; i++) {
         double dist = _calcularDistancia(position.latitude, position.longitude,
@@ -99,12 +117,14 @@ class _HomePageState extends State<HomePage> {
 
       setState(() {
         indiceEtapaActual = indexMasCercano;
-        tieneNotificaciones = true; // Llegan avisos al activar ruta
+        tieneNotificaciones = true;
       });
+
+      // Consultar a Ana automáticamente tras ubicar
       _consultarHospitaleroIA();
     } catch (e) {
       setState(() {
-        aiSummary = "Error al geolocalizar. Revisa tu GPS.";
+        aiSummary = "Error de GPS. Asegúrate de dar permiso a Safari.";
         isLoadingAI = false;
       });
     }
@@ -120,52 +140,26 @@ class _HomePageState extends State<HomePage> {
     return 12742 * asin(sqrt(a));
   }
 
-  // 3. AVISOS Y NOTIFICACIONES
-  void _abrirAvisos() {
-    setState(() => tieneNotificaciones = false);
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: const Color(0xFFFDFCF0),
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (context) => Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text("AVISOS DEL CAMINO",
-                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
-            const Divider(),
-            const ListTile(
-                leading: Icon(Icons.info_outline, color: Color(0xFF0D3B66)),
-                title: Text("Obras en la entrada de la localidad.")),
-            const ListTile(
-                leading: Icon(Icons.water_drop, color: Colors.blue),
-                title: Text("Fuente principal operativa.")),
-            const SizedBox(height: 20),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // 4. MAPA Y CONSULTA IA
+  // 3. MAPA CORREGIDO
   Future<void> _abrirMapaExterno() async {
     final etapa = etapasDelCamino[indiceEtapaActual];
+    // URL estándar para que abra Google Maps o Mapas de Apple correctamente
     final String url =
         "https://www.google.com/maps/search/?api=1&query=${etapa['lat']},${etapa['lng']}";
     final Uri uri = Uri.parse(url);
-    if (await canLaunchUrl(uri))
+    if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
   }
 
+  // 4. CONSULTA IA
   Future<void> _consultarHospitaleroIA() async {
     if (etapasDelCamino.isEmpty) return;
     setState(() => isLoadingAI = true);
     final etapa = etapasDelCamino[indiceEtapaActual];
     try {
       final prompt =
-          "Eres el Hospitalero de $nombreUsuario. Etapa: ${etapa["nombre"]}, ${etapa["distancia"]} km. Informe solemne de 80 palabras. No menciones coordenadas.";
+          "Eres el Hospitalero de $nombreUsuario. Estás en la etapa: ${etapa["nombre"]}. Distancia: ${etapa["distancia"]} km. Haz un resumen solemne y útil de 80 palabras para el peregrino sobre esta ubicación. No menciones coordenadas.";
       final res = await _gemini.enviarMensaje(prompt);
       setState(() {
         aiSummary = res;
@@ -173,7 +167,8 @@ class _HomePageState extends State<HomePage> {
       });
     } catch (e) {
       setState(() {
-        aiSummary = "Buen camino.";
+        aiSummary =
+            "¡Buen camino, peregrino! Parece que hay mucha niebla en la conexión (Error IA).";
         isLoadingAI = false;
       });
     }
@@ -185,6 +180,34 @@ class _HomePageState extends State<HomePage> {
       setState(() => indiceEtapaActual = nuevo);
       _consultarHospitaleroIA();
     }
+  }
+
+  void _abrirAvisos() {
+    setState(() => tieneNotificaciones = false);
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFFFDFCF0),
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (context) => const Padding(
+        padding: EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text("AVISOS DEL CAMINO",
+                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+            Divider(),
+            ListTile(
+                leading: Icon(Icons.info_outline, color: Color(0xFF0D3B66)),
+                title: Text("Atención: Obras en el sendero de entrada.")),
+            ListTile(
+                leading: Icon(Icons.water_drop, color: Colors.blue),
+                title: Text("Fuentes operativas en todo el tramo.")),
+            SizedBox(height: 20),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -226,13 +249,11 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  // HEADER MODIFICADO: SOLO LA CONCHA
   Widget _buildHeader(Color color) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 15, 16, 10),
       child: Row(
         children: [
-          // GESTURE DETECTOR DIRECTO A LA IMAGEN, SIN CONTENEDOR CIRCULAR
           GestureDetector(
             onTap: () => context.push('/profile'),
             child:
@@ -338,7 +359,7 @@ class _HomePageState extends State<HomePage> {
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
           SizedBox(height: 10),
           Text(
-              "Tendrás la información de tu etapa una vez comiences el camino y actives tu ubicación.",
+              "Activa el interruptor cuando empieces tu etapa para que el Hospitalero te ubique.",
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.grey)),
         ],
@@ -410,7 +431,7 @@ class _HomePageState extends State<HomePage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            const Text("INFORME DEL HOSPITALERO MAYOR",
+            const Text("INFORME DEL HOSPITALERO IA",
                 style: TextStyle(
                     fontWeight: FontWeight.w900,
                     fontSize: 10,
