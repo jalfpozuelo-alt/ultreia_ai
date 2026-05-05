@@ -12,7 +12,20 @@
           "package_name": "com.example.ultreia_ai"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "201054238869-15ib9oh2h0or0cpnmcmfjjdiu0dekbjv.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.ultreia_ai",
+            "certificate_hash": "e6b6e01861130f747443a585bfee3d1fdb1770de"
+          }
+        },
+        {
+          "client_id": "201054238869-qn1777iudorg65utmsh5d8tlvu643uuu.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyC1P_tCrGZ7HzzclAYarr6XbBKl-aecgcM"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "201054238869-qn1777iudorg65utmsh5d8tlvu643uuu.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "201054238869-90tjf3tr0blmsm9kbhuq45gijkmm904m.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.ultreiaAi"
+              }
+            }
+          ]
         }
       }
     }

@@ -1,0 +1,5 @@
+name: latlong2
+description: Librería local de coordenadas para ULTRE.IA
+version: 0.9.0
+environment:
+  sdk: '>=3.0.0 <4.0.0'

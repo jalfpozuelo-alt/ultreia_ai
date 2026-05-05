@@ -1,16 +1,16 @@
 plugins {
     id("com.android.application")
-    // START: FlutterFire Configuration
     id("com.google.gms.google-services")
-    // END: FlutterFire Configuration
     id("kotlin-android")
-    // El plugin de Flutter debe aplicarse después de los de Android y Kotlin.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
 android {
+    // RESOLUCIÓN: Namespace obligatorio para AGP 8.x
     namespace = "com.example.ultreia_ai"
-    compileSdk = flutter.compileSdkVersion
+    
+    // ACTUALIZACIÓN 2026: Subimos a 36 para compatibilidad con plugins modernos
+    compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -23,26 +23,31 @@ android {
     }
 
     defaultConfig {
-        // ID único de la aplicación
         applicationId = "com.example.ultreia_ai"
         
-        // EXCELENCIA: Fijamos el SDK mínimo en 21 para compatibilidad con Google Maps
-        // Esto evita el cierre (crash) en el logo de Flutter.
+        // REQUISITO MAPLIBRE: Mínimo 21 para evitar crashes nativos
         minSdk = flutter.minSdkVersion 
         
-        targetSdk = flutter.targetSdkVersion
+        // REQUISITO PLUGINS: Sincronizado con SDK de compilación
+        targetSdk = 36
+        
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
 
     buildTypes {
         release {
-            // Configuración para el modo release
             signingConfig = signingConfigs.getByName("debug")
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
 }
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // Las dependencias se gestionan mayoritariamente vía pubspec.yaml
 }

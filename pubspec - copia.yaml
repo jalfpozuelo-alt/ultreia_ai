@@ -1,0 +1,141 @@
+name: ultreia_ai
+description: "App de asistencia para el peregrino con IA - Proyecto ULTRE.IA"
+publish_to: 'none'
+version: 1.0.0+1
+
+# ############################################################################
+# MÓDULO: Configuración de Proyecto y Dependencias - Sistema Central
+# ############################################################################
+# DESCRIPCIÓN EXPLICATIVA:
+# Este archivo define la identidad, el entorno y las librerías externas que 
+# componen el ecosistema de ULTRE.IA.
+# * 1. INFRAESTRUCTURA: Gestiona la conexión con Firebase y la persistencia segura.
+# * 2. MULTIMEDIA & OPTIMIZACIÓN: Incluye herramientas para el tratamiento de 
+# imágenes (compresión y caché) fundamentales para el Chat Social.
+# * 3. GEOLOCALIZACIÓN: Soporta tanto Google Maps como alternativas OpenSource 
+# (flutter_map) para el seguimiento del Camino.
+# * 4. UX/UI: Define los recursos visuales (Lottie, Concha, Flecha) y la 
+# configuración del Splash Screen que retiene al usuario durante la carga.
+# ############################################################################
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  permission_handler: ^11.3.1
+
+  flutter_markdown: ^0.7.3+1
+  google_fonts: ^6.2.1
+
+  # --- UI & UX PREMIUM ---
+  cupertino_icons: ^1.0.6
+  lottie: ^3.1.0
+  fl_chart: ^0.66.0 
+  
+  # --- EXPORTACIÓN Y ARCHIVOS ---
+  excel: ^4.0.0
+  pdf: ^3.10.8
+  printing: ^5.11.1
+  path_provider: ^2.1.2
+  path: ^1.8.3
+  share_plus: ^7.2.2
+
+  # --- INFRAESTRUCTURA FIREBASE ---
+  firebase_core: ^3.1.1
+  firebase_auth: ^5.7.0
+  cloud_firestore: ^5.0.2
+  firebase_storage: ^12.1.0
+
+  # --- AUTENTICACIÓN SOCIAL ---
+  google_sign_in: ^6.2.1
+  sign_in_with_apple: ^6.1.1
+
+  # --- SEGURIDAD Y PERSISTENCIA ---
+  flutter_secure_storage: ^9.2.2
+  shared_preferences: ^2.2.2
+
+  # --- COMUNICACIÓN E IA ---
+  http: ^1.2.1
+  google_generative_ai: ^0.4.7
+
+  # --- NAVEGACIÓN Y RUTAS ---
+  go_router: ^12.1.3
+
+  # --- FORMULARIOS Y UTILIDADES ---
+  intl: ^0.20.2
+  intl_phone_field: ^3.2.0
+  qr_flutter: ^4.1.0
+
+  # --- VOZ Y SONIDO ---
+  audioplayers: ^5.2.1
+  flutter_tts: ^4.2.2  
+  speech_to_text: ^7.3.0
+
+  # --- MULTIMEDIA, CÁMARA Y OPTIMIZACIÓN ---
+  image_picker: ^1.1.2
+  cached_network_image: ^3.3.1
+  flutter_image_compress: ^2.1.0
+
+  # --- LOCALIZACIÓN Y GPS ---
+  geolocator: ^13.0.1
+  geocoding: ^3.0.0
+  google_maps_flutter: ^2.5.3
+  url_launcher: ^6.3.1
+  latlong2: ^0.9.1
+  
+  # --- MAPAS OPENSOURCE ---
+  flutter_map: ^6.1.0
+  flutter_map_cache: ^2.0.0+1
+  flutter_map_animations: ^0.5.0
+  gpx: ^2.3.0
+  flutter_compass: ^0.8.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+  flutter_launcher_icons: ^0.13.1
+  flutter_native_splash: ^2.4.0
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/images/icon.png"
+  min_sdk_android: 21
+  adaptive_icon_background: "#041E42"
+  adaptive_icon_foreground: "assets/images/icon.png"
+
+flutter_native_splash:
+  color: "#041E42"
+  image: "assets/images/icon.png"
+  android_12:
+    image: "assets/images/icon.png"
+    color: "#041E42"
+  fullscreen: true
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/icon.png
+    - assets/images/fondo_chat.jpg
+    - assets/images/concha.png
+    - assets/images/muñeco.png
+    - assets/images/google_logo.png
+    # AUDIO Y ANIMACIONES
+    # - assets/sounds/success.mp3
+    # - assets/animations/fire.json
+    # DATOS DE RUTAS
+    - assets/data/camino_del_norte/
+    - assets/data/camino_del_norte/hitos/
+    - assets/data/camino_ingles/
+    - assets/data/camino_ingles/hitos/
+    - assets/data/camino_de_madrid/
+    - assets/data/camino_de_madrid/hitos/
+    - assets/data/camino_de_ucles/
+    - assets/data/camino_de_ucles/hitos/
+    - assets/data/jorgeada/
+    - assets/data/jorgeada/hitos/
